@@ -1,0 +1,146 @@
+[
+  {
+    "match": [
+      {
+        "path": ["/capsolver"]
+      }
+    ],
+    "handle": [
+      {
+        "handler": "static_response",
+        "headers": {
+          "Location": ["/capsolver/"]
+        },
+        "status_code": 308
+      }
+    ]
+  },
+  {
+    "match": [
+      {
+        "path": ["/capsolver/*"]
+      }
+    ],
+    "handle": [
+      {
+        "handler": "subroute",
+        "routes": [
+          {
+            "handle": [
+              {
+                "handler": "rewrite",
+                "strip_path_prefix": "/capsolver"
+              }
+            ]
+          },
+          {
+            "handle": [
+              {
+                "handler": "subroute",
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "rewrite",
+                        "uri": "/console/"
+                      }
+                    ],
+                    "match": [
+                      {
+                        "path": ["/"]
+                      }
+                    ]
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "reverse_proxy",
+                        "headers": {
+                          "request": {
+                            "set": {
+                              "X-Trawl-Public-Session": ["1"]
+                            }
+                          }
+                        },
+                        "transport": {
+                          "protocol": "http",
+                          "response_header_timeout": 200000000000
+                        },
+                        "upstreams": [
+                          {
+                            "dial": "127.0.0.1:8191"
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "path": ["/sessions", "/sessions/public-*", "/sessions/*"]
+                      }
+                    ]
+                  },
+                  {
+                    "handle": [
+                      {
+                        "flush_interval": -1,
+                        "handler": "reverse_proxy",
+                        "headers": {
+                          "request": {
+                            "delete": ["X-Trawl-Public-Session"]
+                          }
+                        },
+                        "transport": {
+                          "protocol": "http",
+                          "response_header_timeout": 200000000000
+                        },
+                        "upstreams": [
+                          {
+                            "dial": "127.0.0.1:8191"
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "path": [
+                          "/health",
+                          "/solve",
+                          "/turnstile",
+                          "/result",
+                          "/createTask",
+                          "/getTaskResult",
+                          "/cf_clearance",
+                          "/scrape",
+                          "/read",
+                          "/extract",
+                          "/v1",
+                          "/dashboard",
+                          "/dashboard/metrics",
+                          "/dashboard/events",
+                          "/solver-docs",
+                          "/docs",
+                          "/console",
+                          "/console/*",
+                          "/assets/*",
+                          "/api/*"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "static_response",
+                        "status_code": 404
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_tests:
+        description: Include the full browser and resource suite
+        required: false
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to verify; defaults to the triggering ref
+        required: false
+        type: string
+      resource_tests:
+        description: Include browser resource and recovery checks
+        required: false
+        type: boolean
+        default: false
+  pull_request:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.resource_tests || false }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      - name: Select affected checks
+        id: scope
+        run: python3 scripts/ci-scope.py
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.14.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+        if: steps.scope.outputs.full != 'true'
+      - name: Verify the full release gate
+        if: steps.scope.outputs.full == 'true'
+        run: bun run verify
+      - name: Check engine and shared packages
+        if: steps.scope.outputs.core == 'true' && steps.scope.outputs.full != 'true'
+        run: |
+          bun --cwd packages/client build
+          for workspace in apps/api apps/telemetry packages/browser packages/tiers packages/types packages/config packages/telemetry packages/runtime packages/client packages/cli; do
+            bun --cwd "$workspace" typecheck
+          done
+          bun test apps/api apps/telemetry packages scripts
+          bun --cwd packages/cli build
+      - name: Check browser security fixtures
+        if: steps.scope.outputs.core == 'true'
+        run: python3 -m unittest discover -s packages/browser/security -p 'test_*.py'
+      - name: Check desktop frontend
+        if: steps.scope.outputs.desktop == 'true' && steps.scope.outputs.full != 'true'
+        run: |
+          bun --cwd packages/client build
+          bun --cwd apps/desktop typecheck
+          bun test apps/desktop/tests packages/config/tests apps/api/src/workbench.integration.test.ts apps/api/src/capturePreview.test.ts
+          bun --cwd apps/desktop build
+      - name: Check website
+        if: steps.scope.outputs.web == 'true' && steps.scope.outputs.full != 'true'
+        run: |
+          bun --cwd apps/web typecheck
+          bun test apps/web
+          bun --cwd apps/web build
+      - name: Build documentation
+        if: steps.scope.outputs.docs == 'true' && steps.scope.outputs.full != 'true'
+        run: bun --cwd apps/docs build
+      - uses: actions/setup-node@v7
+        if: steps.scope.outputs.core == 'true'
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        if: steps.scope.outputs.core == 'true'
+        with:
+          deno-version: v2.x
+      - name: Check the packed client in Node, Bun and Deno
+        if: steps.scope.outputs.core == 'true'
+        run: bun scripts/check-client-package.ts
+      - name: Check the packed CLI in Node, Bun and Deno
+        if: steps.scope.outputs.core == 'true'
+        run: bun scripts/check-cli-package.ts
+
+  browser-smoke:
+    if: ${{ inputs.resource_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Build standard runtime
+        run: docker build -f apps/api/Dockerfile -t trawl-smoke .
+      - name: Test owned browser fixtures
+        env:
+          TRAWL_POOL_RESOURCE_TESTS: "1"
+        run: bash scripts/browser-checks.sh trawl-smoke

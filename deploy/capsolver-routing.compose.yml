@@ -1,0 +1,19 @@
+services:
+  capsolver-routing:
+    image: ${TRAWL_IMAGE:-ghcr.io/kaibush/turnstile-solver:latest}
+    container_name: trawl-capsolver-routing
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    entrypoint: ["bun"]
+    command: ["run", "/app/deploy/ensure-capsolver-route.ts"]
+    volumes:
+      - .:/app/deploy:ro
+    tmpfs:
+      - /tmp:size=16m
+    healthcheck:
+      test: ["CMD", "bun", "run", "/app/deploy/ensure-capsolver-route.ts", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

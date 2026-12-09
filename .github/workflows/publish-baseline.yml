@@ -1,0 +1,22 @@
+name: Publish Baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Docker tag to publish (for example 1.13.0-baseline)
+        required: false
+        default: baseline
+  push:
+    tags: ["v*-baseline", "*-baseline"]
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      baseline_only: true
+      tag: ${{ inputs.tag || '' }}
+    secrets: inherit

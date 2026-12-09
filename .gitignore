@@ -1,0 +1,20 @@
+node_modules/
+.DS_Store
+.env
+.nuxt/
+.output/
+apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/
+*.tsbuildinfo
+dist/
+.turbo/
+__pycache__/
+.artifacts/
+target/
+
+# Local toolchain and verification workspace
+.bun/
+.home/
+.local-backup/
+# Local deployment file (pins the image tag and trims the compose stack)
+docker-compose.local.yml

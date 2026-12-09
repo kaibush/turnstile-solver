@@ -1,0 +1,30 @@
+{
+  "name": "@trawl/api",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@mozilla/readability": "^0.6.0",
+    "@trawl/browser": "workspace:*",
+    "@trawl/config": "workspace:*",
+    "@trawl/tiers": "workspace:*",
+    "@trawl/types": "workspace:*",
+    "@trawl/telemetry": "workspace:*",
+    "elysia": "^1.4.32",
+    "linkedom": "^0.18.15",
+    "node-forge": "^1.4.4",
+    "turndown": "^7.2.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node-forge": "^1.3.14",
+    "@types/turndown": "^5.0.6",
+    "typescript": "^7.0.2"
+  }
+}

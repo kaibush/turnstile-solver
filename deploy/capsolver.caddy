@@ -1,0 +1,25 @@
+(local_capsolver) {
+	redir /capsolver /capsolver/ 308
+	handle_path /capsolver/* {
+		route {
+			@capsolver_root path /
+			rewrite @capsolver_root /console/
+			@capsolver_sessions path /sessions /sessions/public-* /sessions/*
+			reverse_proxy @capsolver_sessions 127.0.0.1:8191 {
+				header_up X-Trawl-Public-Session 1
+				transport http {
+					response_header_timeout 200s
+				}
+			}
+			@capsolver_api path /health /solve /turnstile /result /createTask /getTaskResult /cf_clearance /scrape /read /extract /v1 /dashboard /dashboard/metrics /dashboard/events /solver-docs /docs /console /console/* /assets/* /api/*
+			reverse_proxy @capsolver_api 127.0.0.1:8191 {
+				header_up -X-Trawl-Public-Session
+				flush_interval -1
+				transport http {
+					response_header_timeout 200s
+				}
+			}
+			respond 404
+		}
+	}
+}
