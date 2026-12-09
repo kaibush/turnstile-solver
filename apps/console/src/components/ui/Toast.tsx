@@ -28,27 +28,27 @@ const VARIANT_STYLES: Record<
 > = {
   success: {
     icon: CheckCircle2,
-    iconClass: "text-sky-600 dark:text-sky-400",
-    barClass: "bg-sky-600 dark:bg-sky-400",
-    borderClass: "border-sky-200/80 dark:border-sky-400/25",
+    iconClass: "text-[#17181A] dark:text-[#F3F2EE]",
+    barClass: "bg-[#17181A] dark:bg-[#F3F2EE]",
+    borderClass: "border-[#17181A]/12 dark:border-white/12",
   },
   error: {
     icon: XCircle,
-    iconClass: "text-rose-600 dark:text-rose-400",
-    barClass: "bg-rose-600 dark:bg-rose-400",
-    borderClass: "border-rose-200/80 dark:border-rose-400/25",
+    iconClass: "text-[#B83B3B] dark:text-[#F09292]",
+    barClass: "bg-[#B83B3B] dark:bg-[#F09292]",
+    borderClass: "border-[#F2D0D0] dark:border-[#5A2D30]",
   },
   warning: {
     icon: AlertTriangle,
-    iconClass: "text-stone-600 dark:text-stone-300",
-    barClass: "bg-stone-500 dark:bg-stone-400",
-    borderClass: "border-stone-300/80 dark:border-stone-600/45",
+    iconClass: "text-[#6E675C] dark:text-[#C5BEB2]",
+    barClass: "bg-[#7A7265] dark:bg-[#A89F91]",
+    borderClass: "border-[#DCD6CA] dark:border-[#3E3B34]",
   },
   info: {
     icon: Info,
-    iconClass: "text-blue-600 dark:text-blue-400",
-    barClass: "bg-blue-600 dark:bg-blue-400",
-    borderClass: "border-blue-200/80 dark:border-blue-400/25",
+    iconClass: "text-[#52524E] dark:text-[#A8A7A1]",
+    barClass: "bg-[#73726D] dark:bg-[#A8A7A1]",
+    borderClass: "border-[#17181A]/10 dark:border-white/10",
   },
 }
 
@@ -94,14 +94,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={item.id}
-              className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-xl border bg-white/96 p-3.5 shadow-lg backdrop-blur-xl dark:bg-[#1F242E]/96 ${style.borderClass}`}
+              className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-xl border bg-white/95 p-3.5 shadow-[0_0_0_1px_rgba(23,24,26,0.05),0_12px_28px_-8px_rgba(23,24,26,0.14)] backdrop-blur-xl dark:bg-[#1D1F23]/95 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_16px_36px_-10px_rgba(0,0,0,0.55)] ${style.borderClass}`}
             >
               <div className="flex items-start gap-3">
                 <Icon className={`mt-0.5 h-4.5 w-4.5 shrink-0 ${style.iconClass}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</p>
+                  <p className="text-sm font-semibold tracking-[-0.01em] text-[#17181A] dark:text-[#F3F2EE]">
+                    {item.title}
+                  </p>
                   {item.description && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#73726D] dark:text-[#A8A7A1]">
                       {item.description}
                     </p>
                   )}
@@ -109,14 +111,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/8 dark:hover:text-slate-200"
+                  className="rounded-lg p-1 text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
                   aria-label="Close"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
               <div
-                className={`absolute right-0 bottom-0 left-0 h-0.5 origin-left opacity-75 ${style.barClass}`}
+                className={`absolute right-0 bottom-0 left-0 h-0.5 origin-left opacity-70 ${style.barClass}`}
                 style={{ animation: `toastProgress ${item.durationMs}ms linear forwards` }}
               />
             </div>

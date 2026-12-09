@@ -38,10 +38,10 @@ export function CopyButton({ text, label, size = "sm", className = "", toastMess
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center justify-center rounded-lg border border-slate-200/80 bg-white/90 text-slate-600 transition-all duration-150 hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 active:scale-95 dark:border-white/10 dark:bg-[#252B37] dark:text-slate-300 dark:hover:border-blue-400/45 dark:hover:bg-blue-500/15 dark:hover:text-blue-300 ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg border border-[#17181A]/[0.1] bg-white text-[#52524E] transition-all duration-150 hover:border-[#17181A]/25 hover:bg-[#17181A]/[0.04] hover:text-[#17181A] active:scale-[0.97] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1] dark:hover:border-white/25 dark:hover:bg-white/[0.09] dark:hover:text-[#F3F2EE] ${sizeClasses} ${className}`}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 scale-110 text-sky-600 transition-transform duration-150 dark:text-sky-400" />
+        <Check className="h-3.5 w-3.5 scale-110 text-[#17181A] transition-transform duration-150 dark:text-[#F3F2EE]" />
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}

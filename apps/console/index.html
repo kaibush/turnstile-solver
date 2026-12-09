@@ -8,22 +8,28 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M18 22h28M32 22v22M22 36l10 8 10-8' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317181A'/%3E%3Cpath d='M18 21h28M32 21v23M22.5 35.5L32 44l9.5-8.5' stroke='%23F7F7F5' stroke-width='4.75' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
     />
+    <style>
+      html {
+        background-color: #f7f7f5;
+      }
+      html.dark {
+        background-color: #151619;
+      }
+    </style>
     <script>
       ;(() => {
         try {
           const saved = localStorage.getItem("trawl_console_theme")
-          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-          const theme = saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light"
+          const theme = saved === "dark" || saved === "light" ? saved : "light"
           document.documentElement.classList.toggle("dark", theme === "dark")
           document.documentElement.dataset.theme = theme
-          document.documentElement.style.backgroundColor = theme === "dark" ? "#171B22" : "#F6F8FB"
         } catch {}
       })()
     </script>
   </head>
-  <body class="bg-[#F6F8FB] antialiased selection:bg-blue-600/15 selection:text-blue-700 dark:bg-[#171B22] dark:selection:bg-blue-400/20 dark:selection:text-blue-200">
+  <body class="bg-[#F7F7F5] text-[#17181A] antialiased selection:bg-[#17181A] selection:text-white dark:bg-[#151619] dark:text-[#F3F2EE] dark:selection:bg-[#F3F2EE] dark:selection:text-[#17181A]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

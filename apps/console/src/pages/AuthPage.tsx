@@ -6,7 +6,6 @@ import {
   EyeOff,
   Gauge,
   KeyRound,
-  Languages,
   Loader2,
   Lock,
   Mail,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react"
 import type { FormEvent } from "react"
 import { useEffect, useMemo, useState } from "react"
-import { BrandMark } from "../components/layout/AppShell"
+import { BrandMark, EditorialLangSwitch } from "../components/layout/AppShell"
 import { useToast } from "../components/ui/Toast"
 import { GatewayCanvas } from "../components/whiteboard/GatewayCanvas"
 import { ApiError } from "../lib/api"
@@ -35,10 +34,20 @@ function evaluatePasswordStrength(password: string): {
   score: number
   labelZh: string
   labelEn: string
-  color: string
+  barColors: [string, string, string, string]
 } {
   if (!password) {
-    return { score: 0, labelZh: "未输入", labelEn: "Empty", color: "bg-slate-200 dark:bg-slate-700" }
+    return {
+      score: 0,
+      labelZh: "未输入",
+      labelEn: "Empty",
+      barColors: [
+        "bg-[#E5E4DF] dark:bg-white/[0.08]",
+        "bg-[#E5E4DF] dark:bg-white/[0.08]",
+        "bg-[#E5E4DF] dark:bg-white/[0.08]",
+        "bg-[#E5E4DF] dark:bg-white/[0.08]",
+      ],
+    }
   }
   let score = 0
   if (password.length >= 6) score += 1
@@ -47,10 +56,17 @@ function evaluatePasswordStrength(password: string): {
   if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) score += 1
   const clamped = Math.max(1, Math.min(4, score))
 
-  if (clamped === 1) return { score: 1, labelZh: "较弱", labelEn: "Weak", color: "bg-rose-600 dark:bg-rose-500" }
-  if (clamped === 2) return { score: 2, labelZh: "一般", labelEn: "Fair", color: "bg-slate-400 dark:bg-slate-500" }
-  if (clamped === 3) return { score: 3, labelZh: "良好", labelEn: "Good", color: "bg-sky-500 dark:bg-sky-400" }
-  return { score: 4, labelZh: "强密码", labelEn: "Strong", color: "bg-blue-600 dark:bg-blue-400" }
+  const monochromeScale: [string, string, string, string] = [
+    "bg-[#D4D3CE] dark:bg-[#494A50]",
+    "bg-[#9A9993] dark:bg-[#777670]",
+    "bg-[#52524E] dark:bg-[#A8A7A1]",
+    "bg-[#17181A] dark:bg-[#F3F2EE]",
+  ]
+
+  if (clamped === 1) return { score: 1, labelZh: "较弱", labelEn: "Weak", barColors: monochromeScale }
+  if (clamped === 2) return { score: 2, labelZh: "一般", labelEn: "Fair", barColors: monochromeScale }
+  if (clamped === 3) return { score: 3, labelZh: "良好", labelEn: "Good", barColors: monochromeScale }
+  return { score: 4, labelZh: "强密码", labelEn: "Strong", barColors: monochromeScale }
 }
 
 export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps) {
@@ -145,34 +161,42 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[var(--surface-canvas)] lg:flex-row">
-      {/* Left Whiteboard Studio Showcase */}
-      <section className="bg-whiteboard-grid relative hidden flex-col justify-between overflow-hidden border-r border-slate-200/80 p-10 lg:flex lg:w-[54%] xl:p-14 dark:border-white/8">
-        {/* Top Wordmark */}
+    <div className="flex min-h-screen w-full flex-col bg-[#F7F7F5] lg:flex-row dark:bg-[#151619]">
+      {/* Left Gallery Whiteboard Showcase */}
+      <section className="bg-whiteboard-grid relative hidden flex-col justify-between overflow-hidden border-r border-[#17181A]/[0.08] p-10 lg:flex lg:w-[54%] xl:p-14 dark:border-white/[0.08]">
+        {/* Top Wordmark & Edition Stamp */}
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <BrandMark className="h-10 w-10 shadow-xs" />
+            <BrandMark className="h-10 w-10" />
             <div>
-              <div className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">{siteName}</div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-base font-bold tracking-[-0.02em] text-[#17181A] dark:text-[#F3F2EE]">
+                {siteName}
+              </div>
+              <div className="text-xs font-medium text-[#73726D] dark:text-[#8E8D87]">
                 {t("企业级解码与反检测网关", "Enterprise Decoding & Anti-Detect Gateway")}
               </div>
             </div>
           </div>
 
-          <span className="studio-glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Console v2.0</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#17181A]/[0.1] bg-white/90 px-3 py-1 font-mono text-[11px] font-medium tracking-[0.04em] text-[#17181A] shadow-[0_1px_3px_rgba(23,24,26,0.04)] dark:border-white/[0.1] dark:bg-[#1D1F23]/90 dark:text-[#F3F2EE]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
+            <span>CONSOLE V2.0</span>
           </span>
         </div>
 
-        {/* Center Headline & Interactive Hero Whiteboard */}
+        {/* Center Editorial Headline & Interactive Hero Whiteboard */}
         <div className="relative z-10 my-8 space-y-6">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 xl:text-[38px] xl:leading-[1.15] dark:text-white">
-              {t("安全可控的解码网关控制台", "Secure, Controllable Decoding Gateway")}
+            <div className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#73726D] dark:text-[#8E8D87]">
+              {t("架构白板 · 实时遥测", "ARCHITECTURE SPECIMEN · LIVE TELEMETRY")}
+            </div>
+            <h1 className="text-3xl font-bold tracking-[-0.035em] text-[#17181A] xl:text-[40px] xl:leading-[1.12] dark:text-[#F3F2EE]">
+              {t("安全可控的解码网关", "Secure, Controllable")}{" "}
+              <span className="font-normal italic text-[#52524E] dark:text-[#A8A7A1]">
+                {t("控制台", "Gateway Studio")}
+              </span>
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 xl:text-[15px] dark:text-slate-300">
+            <p className="mt-3.5 text-sm leading-relaxed text-[#52524E] xl:text-[15px] dark:text-[#A8A7A1]">
               {t(
                 "统一纳管多用户 API 密钥、配额限流与 Camoufox 浏览器热池，提供实时拓扑遥测与 Capsolver 协议兼容。",
                 "Unify multi-tenant API keys, quota & RPM guards, and stealth Camoufox browser pools with live topology telemetry.",
@@ -180,74 +204,67 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
             </p>
           </div>
 
-          <div className="rounded-2xl shadow-[0_14px_38px_-18px_rgba(15,23,42,0.14)] dark:shadow-[0_18px_42px_-16px_rgba(10,14,22,0.55)]">
+          <div className="rounded-2xl shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_16px_40px_-16px_rgba(23,24,26,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_48px_-16px_rgba(0,0,0,0.6)]">
             <GatewayCanvas mode="hero" requireApiKeyAuth={bootstrap?.requireApiKeyAuth ?? true} />
           </div>
         </div>
 
-        {/* Bottom 3 Tactile Feature Chips */}
+        {/* Bottom 3 Minimal Hairline Feature Pills */}
         <div className="relative z-10 flex flex-wrap items-center gap-2.5">
-          <div className="studio-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <KeyRound className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#17181A]/[0.09] bg-white/90 px-3.5 py-2 text-xs font-medium text-[#17181A] backdrop-blur-md dark:border-white/[0.1] dark:bg-[#1D1F23]/90 dark:text-[#F3F2EE]">
+            <KeyRound className="h-3.5 w-3.5 text-[#52524E] dark:text-[#A8A7A1]" />
             <span>{t("多用户密钥隔离", "Multi-User Key Isolation")}</span>
           </div>
-          <div className="studio-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <Gauge className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#17181A]/[0.09] bg-white/90 px-3.5 py-2 text-xs font-medium text-[#17181A] backdrop-blur-md dark:border-white/[0.1] dark:bg-[#1D1F23]/90 dark:text-[#F3F2EE]">
+            <Gauge className="h-3.5 w-3.5 text-[#52524E] dark:text-[#A8A7A1]" />
             <span>{t("配额与 RPM 限流", "Quota & RPM Guard")}</span>
           </div>
-          <div className="studio-glass inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-            <ShieldCheck className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#17181A]/[0.09] bg-white/90 px-3.5 py-2 text-xs font-medium text-[#17181A] backdrop-blur-md dark:border-white/[0.1] dark:bg-[#1D1F23]/90 dark:text-[#F3F2EE]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#52524E] dark:text-[#A8A7A1]" />
             <span>{t("Capsolver / Turnstile 兼容", "Capsolver / Turnstile Ready")}</span>
           </div>
         </div>
       </section>
 
-      {/* Right Auth Panel */}
+      {/* Right Sculptural Auth Panel */}
       <section className="relative flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
-        {/* Top-Right Theme & Language Controls */}
+        {/* Top-Right Sliding Lang Knob & Theme Toggle */}
         <div className="absolute top-5 right-5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-            className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200/80 bg-white px-2.5 text-xs font-semibold text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#1F242E] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
-          >
-            <Languages className="h-3.5 w-3.5 opacity-80" />
-            <span>{lang === "zh" ? "EN" : "中"}</span>
-          </button>
+          <EditorialLangSwitch lang={lang} onChange={setLang} />
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#1F242E] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17181A]/[0.09] bg-white text-[#52524E] transition-colors hover:border-[#17181A]/25 hover:text-[#17181A] dark:border-white/[0.09] dark:bg-[#1D1F23] dark:text-[#A8A7A1] dark:hover:border-white/25 dark:hover:text-[#F3F2EE]"
             aria-label="Toggle theme"
           >
-            {theme === "dark" ? <Sun className="h-4 w-4 text-slate-200" /> : <Moon className="h-4 w-4" />}
+            {theme === "dark" ? <Sun className="h-4 w-4 text-[#F3F2EE]" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
 
         {/* Mobile Brand Header */}
         <div className="mb-7 flex items-center gap-2.5 lg:hidden">
-          <BrandMark className="h-9 w-9 shadow-xs" />
+          <BrandMark className="h-9 w-9" />
           <div>
-            <div className="text-base font-bold text-slate-900 dark:text-slate-100">{siteName}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-base font-bold tracking-[-0.02em] text-[#17181A] dark:text-[#F3F2EE]">{siteName}</div>
+            <div className="text-xs text-[#73726D] dark:text-[#8E8D87]">
               {t("安全可控的解码网关控制台", "Decoding Gateway Console")}
             </div>
           </div>
         </div>
 
-        {/* Architectural Paper Auth Card */}
-        <div className="studio-card w-full max-w-[432px] rounded-2xl p-6 sm:p-8">
+        {/* Sculptural White Card */}
+        <div className="w-full max-w-[436px] rounded-2xl bg-white p-6 shadow-[0_0_0_1px_rgba(23,24,26,0.07),0_12px_36px_rgba(23,24,26,0.06)] sm:p-8 dark:bg-[#1D1F23] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_48px_-12px_rgba(0,0,0,0.6)]">
           {/* First-Time Root Admin Setup Banner */}
           {isFirstSetup && (
-            <div className="mb-5 flex items-start gap-3 rounded-xl border border-blue-200/85 bg-blue-50/85 p-3.5 text-xs text-blue-900 dark:border-blue-400/25 dark:bg-blue-500/12 dark:text-blue-200">
-              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#17181A]/[0.1] bg-[#F7F7F5] p-3.5 text-xs text-[#52524E] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1]">
+              <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#17181A] text-white dark:bg-[#F3F2EE] dark:text-[#17181A]">
                 <Sparkles className="h-3.5 w-3.5" />
               </div>
               <div className="leading-relaxed">
-                <div className="font-semibold text-blue-950 dark:text-blue-100">
+                <div className="font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                   {t("首次启动初始化", "Initial System Bootstrap")}
                 </div>
-                <p className="mt-0.5 opacity-90">
+                <p className="mt-0.5">
                   {t(
                     "注册首个账号将自动成为超级管理员（无限额度），并立即解锁控制台全部能力。",
                     "Register the first account to become Root Administrator with unlimited quota.",
@@ -259,26 +276,26 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
 
           {/* Header */}
           <div className="mb-5">
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <h2 className="text-xl font-bold tracking-[-0.025em] text-[#17181A] dark:text-[#F3F2EE]">
               {mode === "register"
                 ? isFirstSetup
                   ? t("初始化管理员账号", "Create Root Admin")
                   : t("创建控制台账号", "Create your account")
                 : t("登录控制台", "Sign in to Console")}
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[#73726D] dark:text-[#8E8D87]">
               {mode === "register"
                 ? t("配置您的凭证以签发和管理网关 API 密钥", "Set up credentials to issue and monitor API keys")
                 : t("输入账号密码以访问实时拓扑与密钥管理", "Enter your credentials to manage keys and live telemetry")}
             </p>
           </div>
 
-          {/* Sliding Segmented Tab Switcher */}
+          {/* Effect Atlas Recessed Sliding Segmented Control */}
           {canRegister && (
-            <div className="relative mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-[#171B22]">
+            <div className="relative mb-6 grid grid-cols-2 rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#252B37]"
+                className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[9px] bg-white shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#2C2E34] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09),0_2px_6px_rgba(0,0,0,0.35)]"
                 style={{ transform: mode === "register" ? "translateX(100%)" : "translateX(0%)" }}
               />
               <button
@@ -289,8 +306,8 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                 }}
                 className={`relative z-[1] py-2 text-xs font-semibold transition-colors ${
                   mode === "login"
-                    ? "text-slate-900 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "text-[#17181A] dark:text-[#F3F2EE]"
+                    : "text-[#73726D] hover:text-[#17181A] dark:text-[#8E8D87] dark:hover:text-[#F3F2EE]"
                 }`}
               >
                 {t("登录", "Sign In")}
@@ -303,8 +320,8 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                 }}
                 className={`relative z-[1] py-2 text-xs font-semibold transition-colors ${
                   mode === "register"
-                    ? "text-slate-900 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "text-[#17181A] dark:text-[#F3F2EE]"
+                    : "text-[#73726D] hover:text-[#17181A] dark:text-[#8E8D87] dark:hover:text-[#F3F2EE]"
                 }`}
               >
                 {isFirstSetup ? t("初始化注册", "Setup Admin") : t("注册", "Register")}
@@ -312,9 +329,9 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
             </div>
           )}
 
-          {/* Inline Error Banner */}
+          {/* Inline Error Banner (Understated Editorial Crimson) */}
           {error && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200/85 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-400/25 dark:bg-rose-500/12 dark:text-rose-300">
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#F2D0D0] bg-[#FDF2F2] px-3.5 py-2.5 text-xs text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span className="leading-relaxed">{error}</span>
             </div>
@@ -325,12 +342,12 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
             <div>
               <label
                 htmlFor="auth-username"
-                className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]"
               >
                 {t("用户名", "Username")}
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9A9993]" />
                 <input
                   id="auth-username"
                   type="text"
@@ -339,7 +356,7 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={isFirstSetup ? "admin" : t("请输入用户名", "Enter username")}
-                  className="h-11 w-full rounded-xl border border-slate-200/90 bg-white pr-3.5 pl-10 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-white/10 dark:bg-[#171B22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-xl border border-[#17181A]/[0.12] bg-white pr-3.5 pl-10 text-sm text-[#17181A] outline-none transition-all placeholder:text-[#9A9993] focus:border-[#17181A]/40 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.11] dark:bg-[#151619] dark:text-[#F3F2EE] dark:placeholder:text-[#5C5B56] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               </div>
             </div>
@@ -349,19 +366,19 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                 <div>
                   <label
                     htmlFor="auth-display-name"
-                    className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="mb-1.5 block text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]"
                   >
                     {t("昵称（可选）", "Display Name")}
                   </label>
                   <div className="relative">
-                    <BadgeCheck className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <BadgeCheck className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9A9993]" />
                     <input
                       id="auth-display-name"
                       type="text"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder={t("例如：运维负责人", "Optional")}
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pr-3 pl-9 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-white/10 dark:bg-[#171B22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400"
+                      className="h-10 w-full rounded-xl border border-[#17181A]/[0.12] bg-white pr-3 pl-9 text-sm text-[#17181A] outline-none transition-all placeholder:text-[#9A9993] focus:border-[#17181A]/40 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.11] dark:bg-[#151619] dark:text-[#F3F2EE] dark:placeholder:text-[#5C5B56] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
                 </div>
@@ -369,12 +386,12 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                 <div>
                   <label
                     htmlFor="auth-email"
-                    className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="mb-1.5 block text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]"
                   >
                     {t("邮箱（可选）", "Email")}
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9A9993]" />
                     <input
                       id="auth-email"
                       type="email"
@@ -382,7 +399,7 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="ops@example.com"
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pr-3 pl-9 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-white/10 dark:bg-[#171B22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400"
+                      className="h-10 w-full rounded-xl border border-[#17181A]/[0.12] bg-white pr-3 pl-9 text-sm text-[#17181A] outline-none transition-all placeholder:text-[#9A9993] focus:border-[#17181A]/40 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.11] dark:bg-[#151619] dark:text-[#F3F2EE] dark:placeholder:text-[#5C5B56] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
                 </div>
@@ -392,12 +409,12 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
             <div>
               <label
                 htmlFor="auth-password"
-                className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                className="mb-1.5 block text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]"
               >
                 {t("密码", "Password")}
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#9A9993]" />
                 <input
                   id="auth-password"
                   type={showPassword ? "text" : "password"}
@@ -406,34 +423,34 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("至少 6 位字符", "At least 6 characters")}
-                  className="h-11 w-full rounded-xl border border-slate-200/90 bg-white pr-10 pl-10 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-white/10 dark:bg-[#171B22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-xl border border-[#17181A]/[0.12] bg-white pr-10 pl-10 text-sm text-[#17181A] outline-none transition-all placeholder:text-[#9A9993] focus:border-[#17181A]/40 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.11] dark:bg-[#151619] dark:text-[#F3F2EE] dark:placeholder:text-[#5C5B56] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/8 dark:hover:text-slate-200"
+                  className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
 
-              {/* Live Password Strength Meter on Register */}
+              {/* Monochrome Password Strength Meter on Register */}
               {mode === "register" && password.length > 0 && (
                 <div className="mt-2.5 space-y-1.5">
                   <div className="grid grid-cols-4 gap-1.5">
-                    {[1, 2, 3, 4].map((level) => (
+                    {[1, 2, 3, 4].map((level, index) => (
                       <div
                         key={level}
                         className={`h-1.5 rounded-full transition-all duration-200 ${
-                          level <= strength.score ? strength.color : "bg-slate-200 dark:bg-white/10"
+                          level <= strength.score ? strength.barColors[index] : "bg-[#E9E8E4] dark:bg-white/[0.08]"
                         }`}
                       />
                     ))}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-[#73726D] dark:text-[#8E8D87]">
                     <span>{t("密码强度", "Password strength")}</span>
-                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    <span className="font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                       {lang === "zh" ? strength.labelZh : strength.labelEn}
                     </span>
                   </div>
@@ -444,7 +461,7 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#17181A] text-sm font-semibold text-white transition-all hover:bg-[#2C2E33] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
             >
               {submitting ? (
                 <>
@@ -468,7 +485,7 @@ export function AuthPage({ initialMode = "login", onAuthSuccess }: AuthPageProps
 
           {/* Closed Registration Hint */}
           {bootstrap?.hasUsers && !bootstrap?.allowRegistration && (
-            <div className="mt-5 rounded-xl border border-slate-200/75 bg-slate-50/80 px-3.5 py-2.5 text-center text-xs text-slate-500 dark:border-white/8 dark:bg-[#171B22]/70 dark:text-slate-400">
+            <div className="mt-5 rounded-xl border border-[#17181A]/[0.08] bg-[#F7F7F5] px-3.5 py-2.5 text-center text-xs text-[#73726D] dark:border-white/[0.08] dark:bg-[#151619] dark:text-[#8E8D87]">
               {t(
                 "管理员已关闭公开注册，如需账号请联系系统管理员。",
                 "Public registration is disabled. Contact your administrator for an account.",

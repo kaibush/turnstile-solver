@@ -21,7 +21,6 @@ import {
   Zap,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Badge } from "../components/ui/Badge"
 import { CopyButton } from "../components/ui/CopyButton"
 import { SpotlightCard } from "../components/ui/SpotlightCard"
 import { api, getPublicGatewayUrl } from "../lib/api"
@@ -656,7 +655,7 @@ const ERROR_CODES = [
   {
     status: 401,
     code: "ERROR_KEY_DOES_NOT_EXIST",
-    variant: "rose" as const,
+    tone: "crimson" as const,
     zh: "未提供 API Key，或提供的密钥无效 / 已被删除",
     en: "Missing API key, or key does not exist / was revoked",
     fixZh: "请检查请求头 Authorization: Bearer / X-API-Key 或 body.clientKey 是否正确",
@@ -665,7 +664,7 @@ const ERROR_CODES = [
   {
     status: 403,
     code: "ERROR_KEY_DISABLED",
-    variant: "rose" as const,
+    tone: "crimson" as const,
     zh: "API 密钥或其所属账号已被管理员禁用",
     en: "API key or its owning user account is disabled",
     fixZh: "前往「API 密钥」页面重新启用密钥或联系管理员",
@@ -674,7 +673,7 @@ const ERROR_CODES = [
   {
     status: 403,
     code: "ERROR_KEY_EXPIRED",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "该 API 密钥已超过设定的有效期",
     en: "API key has passed its expiration timestamp",
     fixZh: "编辑密钥延长有效期，或创建新的 API 密钥",
@@ -683,7 +682,7 @@ const ERROR_CODES = [
   {
     status: 403,
     code: "ERROR_SCOPE_DENIED",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "当前密钥未授权访问此接口作用域（如未勾选 scrape 或 sessions）",
     en: "Key lacks the required scope for this endpoint (solver / scrape / sessions)",
     fixZh: "在「API 密钥」中编辑该密钥并勾选对应权限范围",
@@ -692,7 +691,7 @@ const ERROR_CODES = [
   {
     status: 403,
     code: "ERROR_IP_NOT_ALLOWED",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "客户端出口 IP 不在该密钥配置的 IP 白名单内",
     en: "Client IP is not present in the key's IP allowlist",
     fixZh: "将服务器公网 IP 加入该密钥的白名单或清空 IP 白名单",
@@ -701,7 +700,7 @@ const ERROR_CODES = [
   {
     status: 429,
     code: "ERROR_RATE_LIMIT_EXCEEDED",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "触发单密钥每分钟请求数（RPM）限流保护",
     en: "Exceeded per-key requests per minute (RPM) limit",
     fixZh: "降低并发速率、加入退避重试，或调高密钥 RPM 配额",
@@ -710,7 +709,7 @@ const ERROR_CODES = [
   {
     status: 402,
     code: "ERROR_ZERO_BALANCE",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "密钥额度或账户总额度已耗尽",
     en: "Key quota or account total quota has been exhausted",
     fixZh: "重置密钥额度或联系管理员为账号充值额度",
@@ -719,7 +718,7 @@ const ERROR_CODES = [
   {
     status: 422,
     code: "ERROR_CAPTCHA_UNSOLVABLE",
-    variant: "rose" as const,
+    tone: "crimson" as const,
     zh: "本地浏览器未能在超时内完成验证或目标站点拒绝验证",
     en: "Browser solver could not solve the challenge or target rejected it",
     fixZh: "检查 sitekey 与 url 是否匹配，适当增大 timeout 或配置高质量代理",
@@ -728,7 +727,7 @@ const ERROR_CODES = [
   {
     status: 429,
     code: "ERROR_NO_SLOT_AVAILABLE",
-    variant: "amber" as const,
+    tone: "taupe" as const,
     zh: "后端浏览器池并发槽位已满或异步队列达到上限",
     en: "Browser pool slots are saturated or pending task queue is full",
     fixZh: "稍等 1-3 秒后重试请求（建议指数退避）",
@@ -831,7 +830,6 @@ export function DocsPage() {
     title: string
     badgeZh: string
     badgeEn: string
-    badgeVariant: "indigo" | "emerald" | "sky" | "amber"
     snippet: string
     supportZh: string
     supportEn: string
@@ -841,7 +839,6 @@ export function DocsPage() {
       title: "Authorization: Bearer",
       badgeZh: "推荐 · 全接口",
       badgeEn: "Recommended · All",
-      badgeVariant: "indigo",
       snippet: `Authorization: Bearer ${displayKeyForCode}`,
       supportZh: "支持全部 /solve、/createTask、/cf_clearance、/scrape、/v1、/sessions",
       supportEn: "Supported across all solver, scrape, and session endpoints",
@@ -851,7 +848,6 @@ export function DocsPage() {
       title: "X-API-Key Header",
       badgeZh: "简洁 · 全接口",
       badgeEn: "Simple · All",
-      badgeVariant: "emerald",
       snippet: `X-API-Key: ${displayKeyForCode}`,
       supportZh: "适合反向代理或避免与上游 Authorization 头冲突的场景",
       supportEn: "Ideal when avoiding conflicts with upstream Authorization headers",
@@ -861,7 +857,6 @@ export function DocsPage() {
       title: "JSON Body clientKey",
       badgeZh: "Capsolver 兼容",
       badgeEn: "Capsolver Compat",
-      badgeVariant: "sky",
       snippet: `{ "clientKey": "${displayKeyForCode}", ... }`,
       supportZh: "专为 /createTask、/getTaskResult 与 /solve 提供的零改动兼容字段",
       supportEn: "Drop-in field for /createTask, /getTaskResult, and /solve",
@@ -871,7 +866,6 @@ export function DocsPage() {
       title: "Query ?key=...",
       badgeZh: "GET 快捷",
       badgeEn: "GET Quick",
-      badgeVariant: "amber",
       snippet: `?key=${displayKeyForCode}`,
       supportZh: "适用于 GET /turnstile、/result、/cf_clearance 等便捷查询调用",
       supportEn: "Handy for GET /turnstile, /result, and /cf_clearance calls",
@@ -893,14 +887,14 @@ export function DocsPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/85 px-3 py-1 text-xs font-medium text-blue-700 dark:border-blue-400/25 dark:bg-blue-500/15 dark:text-blue-300">
-            <BookOpen className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#17181A]/[0.1] bg-[#F3F3F0] px-3 py-1 text-[11px] font-medium tracking-wide text-[#52524E] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1]">
+            <BookOpen className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
             {t("开发者接入中心", "Developer Reference")}
           </div>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#17181A] dark:text-[#F3F2EE]">
             {t("交互式 API 接入文档", "Interactive API Documentation")}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#52524E] dark:text-[#A8A7A1]">
             {t(
               "选择您的 API 密钥，下方所有 cURL / Python / Node.js 示例将实时注入您的网关地址与真实凭据。",
               "Select an API key below to dynamically populate all cURL, Python, and Node.js snippets with your live endpoint.",
@@ -911,14 +905,14 @@ export function DocsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <a
             href="#/keys"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700/70 dark:bg-[#1F242E] dark:text-slate-200 dark:hover:bg-slate-800/70"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-xs font-medium text-[#17181A] transition hover:bg-[#F7F7F5] dark:border-white/[0.12] dark:bg-[#1D1F23] dark:text-[#F3F2EE] dark:hover:bg-[#25272C]"
           >
-            <Key className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+            <Key className="h-3.5 w-3.5 text-[#52524E] dark:text-[#A8A7A1]" />
             {t("管理 API 密钥", "Manage Keys")}
           </a>
           <a
             href="#/playground"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#17181A] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#2D2F34] active:scale-[0.98] dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
           >
             <Play className="h-3.5 w-3.5" />
             {t("前往在线实验室", "Open Playground")}
@@ -932,43 +926,44 @@ export function DocsPage() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Base URL */}
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center gap-2 text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]">
+              <Globe className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
               {t("网关 Base URL", "Gateway Base URL")}
-              <Badge variant="emerald" dot>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#17181A]/[0.12] bg-[#F3F3F0] px-2 py-0.5 text-[10px] font-medium text-[#17181A] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#F3F2EE]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
                 {t("在线", "Live")}
-              </Badge>
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <code className="truncate rounded-lg border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 font-mono text-xs text-slate-800 dark:border-slate-700/70 dark:bg-[#181C24] dark:text-slate-200">
+              <code className="truncate rounded-lg border border-[#17181A]/[0.1] bg-[#F7F7F5] px-3 py-1.5 font-mono text-xs text-[#17181A] dark:border-white/[0.1] dark:bg-[#181A1E] dark:text-[#F3F2EE]">
                 {baseUrl}
               </code>
               <CopyButton text={baseUrl} label={t("复制地址", "Copy URL")} size="sm" />
             </div>
           </div>
 
-          <div className="hidden h-10 w-px bg-slate-200/80 dark:bg-slate-700/70 lg:block" />
+          <div className="hidden h-10 w-px bg-[#17181A]/[0.09] dark:bg-white/[0.09] lg:block" />
 
           {/* Live Key Injector */}
           <div className="min-w-0 flex-[1.3] space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]">
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <Sparkles className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
                 {t("示例代码注入密钥", "Inject API Key Into Snippets")}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setUseCustomKey((v) => !v)}
-                  className="text-[11px] font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                  className="text-[11px] font-medium text-[#17181A] underline underline-offset-4 hover:opacity-70 dark:text-[#F3F2EE]"
                 >
                   {useCustomKey ? t("从我的密钥选择", "Pick my key") : t("手动粘贴密钥", "Paste custom")}
                 </button>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
+                <span className="text-[#D8D7D2] dark:text-[#3A3C44]">·</span>
                 <button
                   type="button"
                   onClick={() => setShowRawInCode((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52524E] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:text-[#F3F2EE]"
                 >
                   {showRawInCode ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                   {showRawInCode ? t("隐藏明文", "Mask") : t("显示明文", "Reveal")}
@@ -983,13 +978,13 @@ export function DocsPage() {
                   value={customKey}
                   onChange={(e) => setCustomKey(e.target.value)}
                   placeholder="sk-trawl-..."
-                  className="w-full rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 font-mono text-xs text-slate-800 outline-none ring-blue-500/20 transition focus:border-blue-500 focus:ring-4 dark:border-slate-700/70 dark:bg-[#181C24] dark:text-slate-100"
+                  className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-3 py-1.5 font-mono text-xs text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               ) : keys.length > 0 ? (
                 <select
                   value={selectedKeyId}
                   onChange={(e) => setSelectedKeyId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 outline-none ring-blue-500/20 transition focus:border-blue-500 focus:ring-4 dark:border-slate-700/70 dark:bg-[#181C24] dark:text-slate-100"
+                  className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-3 py-1.5 text-xs font-medium text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
                 >
                   {keys.map((k) => (
                     <option key={k.id} value={k.id}>
@@ -998,26 +993,33 @@ export function DocsPage() {
                   ))}
                 </select>
               ) : (
-                <div className="flex w-full items-center justify-between rounded-lg border border-dashed border-slate-300 bg-slate-50/70 px-3 py-1.5 text-xs text-slate-500 dark:border-slate-700/70 dark:bg-[#181C24] dark:text-slate-400">
+                <div className="flex w-full items-center justify-between rounded-lg border border-dashed border-[#17181A]/20 bg-[#F7F7F5] px-3 py-1.5 text-xs text-[#52524E] dark:border-white/20 dark:bg-[#181A1E] dark:text-[#A8A7A1]">
                   <span>{t("尚未创建 API 密钥，当前使用占位符", "No API keys yet — using placeholder")}</span>
-                  <a href="#/keys" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                  <a
+                    href="#/keys"
+                    className="font-medium text-[#17181A] underline underline-offset-4 hover:opacity-70 dark:text-[#F3F2EE]"
+                  >
                     {t("去创建", "Create")}
                   </a>
                 </div>
               )}
 
-              {revealing && <span className="shrink-0 text-[11px] text-slate-400">{t("读取中...", "Loading...")}</span>}
+              {revealing && (
+                <span className="shrink-0 text-[11px] text-[#73726D] dark:text-[#7E7D77]">
+                  {t("读取中...", "Loading...")}
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="hidden h-10 w-px bg-slate-200/80 dark:bg-slate-700/70 lg:block" />
+          <div className="hidden h-10 w-px bg-[#17181A]/[0.09] dark:bg-white/[0.09] lg:block" />
 
           {/* Global Code Language Switcher */}
           <div className="shrink-0 space-y-1.5">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]">
               {t("示例语言", "SDK / Language")}
             </div>
-            <div className="inline-flex rounded-xl border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-slate-700/70 dark:bg-[#181C24]">
+            <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
               {(
                 [
                   { id: "curl", label: "cURL" },
@@ -1031,8 +1033,8 @@ export function DocsPage() {
                   onClick={() => setCodeLang(item.id)}
                   className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
                     codeLang === item.id
-                      ? "bg-white text-blue-600 shadow-xs dark:bg-[#1F242E] dark:text-blue-400"
-                      : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                      ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
+                      : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
                   }`}
                 >
                   {item.label}
@@ -1047,8 +1049,8 @@ export function DocsPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[220px_minmax(0,1fr)]">
         {/* Sticky Jump Nav */}
         <aside className="hidden xl:block">
-          <div className="sticky top-6 space-y-1 rounded-2xl border border-slate-200/80 bg-white/95 p-3 backdrop-blur-sm dark:border-slate-700/70 dark:bg-[#1F242E]">
-            <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="sticky top-6 space-y-1 rounded-2xl border border-[#17181A]/[0.09] bg-white p-3 dark:border-white/[0.09] dark:bg-[#1D1F23]">
+            <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#73726D] dark:text-[#7E7D77]">
               {t("文档目录", "On This Page")}
             </div>
             {navItems.map((item) => (
@@ -1058,8 +1060,8 @@ export function DocsPage() {
                 onClick={() => scrollToSection(item.id)}
                 className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium transition ${
                   activeSection === item.id
-                    ? "bg-blue-50/85 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                    : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+                    ? "bg-[#17181A]/[0.06] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+                    : "text-[#52524E] hover:bg-[#F7F7F5] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.04] dark:hover:text-[#F3F2EE]"
                 }`}
               >
                 <span className={item.labelZh.startsWith("/") ? "font-mono" : ""}>{t(item.labelZh, item.labelEn)}</span>
@@ -1067,10 +1069,10 @@ export function DocsPage() {
               </button>
             ))}
 
-            <div className="mt-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/70">
-              <div className="rounded-xl bg-slate-50/90 p-2.5 text-[11px] leading-relaxed text-slate-500 dark:bg-[#181C24] dark:text-slate-400">
-                <div className="mb-1 flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                  <ShieldCheck className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+            <div className="mt-3 border-t border-[#17181A]/[0.08] pt-3 dark:border-white/[0.08]">
+              <div className="rounded-xl border border-[#17181A]/[0.07] bg-[#F7F7F5] p-2.5 text-[11px] leading-relaxed text-[#52524E] dark:border-white/[0.07] dark:bg-[#181A1E] dark:text-[#A8A7A1]">
+                <div className="mb-1 flex items-center gap-1.5 font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
                   {t("提示", "Tip")}
                 </div>
                 {t(
@@ -1087,15 +1089,15 @@ export function DocsPage() {
           {/* Section 1: Authentication Methods */}
           <section id="doc-sec-auth" className="scroll-mt-6 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50/85 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#17181A]/[0.08] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#F3F2EE]">
                   <Lock className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-base font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                     {t("1. 鉴权方式（支持 4 种传递模式）", "1. Authentication (4 Supported Methods)")}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#52524E] dark:text-[#A8A7A1]">
                     {t(
                       "点击任意鉴权卡片，下方所有接口示例代码将自动切换为该鉴权风格。",
                       "Click any auth card to preview all endpoint code snippets using that style.",
@@ -1115,21 +1117,23 @@ export function DocsPage() {
                     onClick={() => setAuthStyle(card.id)}
                     className={`group rounded-2xl border p-4 text-left transition-all ${
                       selected
-                        ? "border-blue-500/80 bg-blue-50/50 shadow-xs ring-2 ring-blue-500/15 dark:border-blue-400/50 dark:bg-blue-500/10"
-                        : "border-slate-200/80 bg-white/95 hover:border-slate-300 dark:border-slate-700/70 dark:bg-[#1F242E] dark:hover:border-slate-600"
+                        ? "border-[#17181A] bg-[#17181A]/[0.03] dark:border-[#F3F2EE] dark:bg-white/[0.06]"
+                        : "border-[#17181A]/[0.09] bg-white hover:border-[#17181A]/25 dark:border-white/[0.09] dark:bg-[#1D1F23] dark:hover:border-white/25"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {selected && <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />}
+                      <span className="flex items-center gap-2 text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                        {selected && <CheckCircle2 className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />}
                         {card.title}
                       </span>
-                      <Badge variant={card.badgeVariant}>{t(card.badgeZh, card.badgeEn)}</Badge>
+                      <span className="inline-flex items-center rounded-full border border-[#17181A]/[0.1] bg-[#F3F3F0] px-2.5 py-0.5 text-[11px] font-medium text-[#52524E] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1]">
+                        {t(card.badgeZh, card.badgeEn)}
+                      </span>
                     </div>
-                    <div className="mt-2.5 overflow-x-auto rounded-lg border border-slate-700/70 bg-[#1E2430] px-3 py-2 font-mono text-[11px] text-sky-200">
+                    <div className="mt-2.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#1A1B1F] px-3 py-2 font-mono text-[11px] text-[#ECEBE6]">
                       {card.snippet}
                     </div>
-                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-2 text-xs text-[#52524E] dark:text-[#A8A7A1]">
                       {t(card.supportZh, card.supportEn)}
                     </p>
                   </button>
@@ -1140,15 +1144,15 @@ export function DocsPage() {
 
           {/* Section 2: Endpoint Reference Cards */}
           <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50/80 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#17181A]/[0.08] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#F3F2EE]">
                 <Terminal className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-base font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                   {t("2. 核心接口参考", "2. Core Endpoint Reference")}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#52524E] dark:text-[#A8A7A1]">
                   {t(
                     "涵盖同步 Turnstile 解码、Capsolver 异步协议、Cloudflare Clearance 与智能网页抓取。",
                     "Covers synchronous Turnstile solving, Capsolver async tasks, Cloudflare clearance, and multi-tier scraping.",
@@ -1167,43 +1171,51 @@ export function DocsPage() {
                   <div
                     key={ep.id}
                     id={`doc-sec-${ep.id}`}
-                    className="scroll-mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-xs backdrop-blur-sm transition dark:border-slate-700/70 dark:bg-[#1F242E]"
+                    className="scroll-mt-6 overflow-hidden rounded-2xl border border-[#17181A]/[0.09] bg-white transition dark:border-white/[0.09] dark:bg-[#1D1F23]"
                   >
                     {/* Collapsible Header */}
                     <button
                       type="button"
                       onClick={() => toggleExpand(ep.id)}
-                      className="flex w-full flex-col gap-2 px-5 py-4 text-left transition hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between dark:hover:bg-slate-800/40"
+                      className="flex w-full flex-col gap-2 px-5 py-4 text-left transition hover:bg-[#F7F7F5] sm:flex-row sm:items-center sm:justify-between dark:hover:bg-white/[0.025]"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="inline-flex items-center rounded-lg bg-blue-600 px-2.5 py-1 font-mono text-[11px] font-semibold text-white dark:bg-blue-600">
+                        <span className="inline-flex items-center rounded-lg bg-[#17181A] px-2.5 py-1 font-mono text-[11px] font-semibold text-white dark:bg-[#F3F2EE] dark:text-[#17181A]">
                           {ep.method}
                         </span>
-                        <code className="font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <code className="font-mono text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                           {ep.path}
                         </code>
                         {ep.secondaryPath && (
-                          <code className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:bg-[#181C24] dark:text-slate-400">
+                          <code className="rounded-md border border-[#17181A]/[0.08] bg-[#F3F3F0] px-2 py-0.5 font-mono text-[11px] text-[#52524E] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#A8A7A1]">
                             {ep.secondaryPath}
                           </code>
                         )}
-                        <Badge variant={ep.scope === "solver" ? "sky" : "amber"}>scope: {ep.scope}</Badge>
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                            ep.scope === "solver"
+                              ? "border-[#17181A]/[0.12] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#F3F2EE]"
+                              : "border-[#DCD6CA] bg-[#EFECE6] text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#2A2824] dark:text-[#C5BEB2]"
+                          }`}
+                        >
+                          scope: {ep.scope}
+                        </span>
                       </div>
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <span className="text-xs font-medium text-[#52524E] dark:text-[#A8A7A1]">
                           {t(ep.titleZh, ep.titleEn)}
                         </span>
                         {expanded ? (
-                          <ChevronDown className="h-4 w-4 text-slate-400" />
+                          <ChevronDown className="h-4 w-4 text-[#73726D] dark:text-[#7E7D77]" />
                         ) : (
-                          <ChevronRight className="h-4 w-4 text-slate-400" />
+                          <ChevronRight className="h-4 w-4 text-[#73726D] dark:text-[#7E7D77]" />
                         )}
                       </div>
                     </button>
 
                     {expanded && (
-                      <div className="space-y-5 border-t border-slate-200/80 p-5 dark:border-slate-700/70">
-                        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      <div className="space-y-5 border-t border-[#17181A]/[0.08] p-5 dark:border-white/[0.08]">
+                        <p className="text-sm leading-relaxed text-[#52524E] dark:text-[#A8A7A1]">
                           {t(ep.summaryZh, ep.summaryEn)}
                         </p>
 
@@ -1212,41 +1224,41 @@ export function DocsPage() {
                           {/* Parameters & Response Schema */}
                           <div className="space-y-4 lg:col-span-6">
                             <div>
-                              <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#73726D] dark:text-[#7E7D77]">
                                 <Layers className="h-3.5 w-3.5" />
                                 {t("请求参数", "Request Parameters")}
                               </div>
-                              <div className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/70">
+                              <div className="overflow-hidden rounded-xl border border-[#17181A]/[0.09] dark:border-white/[0.09]">
                                 <table className="w-full text-left text-xs">
-                                  <thead className="bg-slate-50/90 text-[11px] text-slate-500 dark:bg-[#181C24]/70 dark:text-slate-400">
+                                  <thead className="border-b border-[#17181A]/[0.08] bg-[#F7F7F5] text-[11px] text-[#73726D] dark:border-white/[0.08] dark:bg-[#181A1E] dark:text-[#7E7D77]">
                                     <tr>
                                       <th className="px-3 py-2 font-medium">{t("字段", "Field")}</th>
                                       <th className="px-3 py-2 font-medium">{t("类型", "Type")}</th>
                                       <th className="px-3 py-2 font-medium">{t("说明", "Description")}</th>
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-700/70">
+                                  <tbody className="divide-y divide-[#17181A]/[0.07] dark:divide-white/[0.07]">
                                     {ep.params.map((p) => (
                                       <tr key={p.name} className="align-top">
                                         <td className="whitespace-nowrap px-3 py-2.5">
-                                          <code className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                                          <code className="font-mono font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                                             {p.name}
                                           </code>
                                           {p.required && (
-                                            <span className="ml-1.5 rounded bg-rose-50/90 px-1 py-0.5 text-[10px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                                            <span className="ml-1.5 rounded border border-[#F2D0D0] bg-[#FDF2F2] px-1 py-0.5 text-[10px] font-medium text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]">
                                               {t("必填", "req")}
                                             </span>
                                           )}
                                         </td>
-                                        <td className="px-3 py-2.5 font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#52524E] dark:text-[#A8A7A1]">
                                           {p.type}
                                           {p.defaultVal && (
-                                            <div className="mt-0.5 text-[10px] text-slate-400">
+                                            <div className="mt-0.5 text-[10px] text-[#73726D] dark:text-[#7E7D77]">
                                               default: {p.defaultVal}
                                             </div>
                                           )}
                                         </td>
-                                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
+                                        <td className="px-3 py-2.5 text-[#52524E] dark:text-[#A8A7A1]">
                                           {t(p.descZh, p.descEn)}
                                         </td>
                                       </tr>
@@ -1259,13 +1271,13 @@ export function DocsPage() {
                             {/* Response Example */}
                             <div>
                               <div className="mb-2 flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#73726D] dark:text-[#7E7D77]">
                                   <Cpu className="h-3.5 w-3.5" />
                                   {t("响应示例", "Response Example")}
                                 </span>
                                 <CopyButton text={ep.responseJson} size="sm" />
                               </div>
-                              <pre className="overflow-x-auto rounded-xl border border-slate-700/70 bg-[#1E2430] p-3.5 font-mono text-[11.5px] leading-relaxed text-sky-200">
+                              <pre className="overflow-x-auto rounded-xl border border-white/[0.08] bg-[#1A1B1F] p-3.5 font-mono text-[11.5px] leading-relaxed text-[#C8C6BE]">
                                 <code>{ep.responseJson}</code>
                               </pre>
                             </div>
@@ -1274,7 +1286,7 @@ export function DocsPage() {
                           {/* Interactive Code Snippet */}
                           <div className="flex flex-col lg:col-span-6">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <div className="inline-flex rounded-lg border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-slate-700/70 dark:bg-[#181C24]">
+                              <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
                                 {(
                                   [
                                     { id: "curl", label: "cURL" },
@@ -1286,10 +1298,10 @@ export function DocsPage() {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setCodeLang(tab.id)}
-                                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
                                       codeLang === tab.id
-                                        ? "bg-white text-blue-600 shadow-xs dark:bg-[#1F242E] dark:text-blue-400"
-                                        : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                                        ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
+                                        : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
                                     }`}
                                   >
                                     {tab.label}
@@ -1298,18 +1310,18 @@ export function DocsPage() {
                               </div>
                               <CopyButton text={copyCode} label={t("复制代码", "Copy")} size="sm" />
                             </div>
-                            <div className="relative flex-1 overflow-hidden rounded-xl border border-slate-700/70 bg-[#1E2430] text-slate-100">
-                              <div className="flex items-center justify-between border-b border-slate-700/70 bg-[#181C24] px-3.5 py-2 text-[11px] text-slate-400">
+                            <div className="relative flex-1 overflow-hidden rounded-xl border border-white/[0.08] bg-[#1A1B1F] text-[#ECEBE6]">
+                              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#15161A] px-3.5 py-2 text-[11px] text-[#9E9C94]">
                                 <span className="inline-flex items-center gap-1.5 font-mono">
-                                  <Code2 className="h-3.5 w-3.5 text-blue-400" />
+                                  <Code2 className="h-3.5 w-3.5 text-[#C8C6BE]" />
                                   {ep.path} · {codeLang}
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-[10px] text-sky-300">
+                                <span className="inline-flex items-center gap-1 text-[10px] text-[#D4A373]">
                                   <Zap className="h-3 w-3" />
                                   {showRawInCode ? t("真实密钥", "Live key") : t("预览已脱敏", "Masked view")}
                                 </span>
                               </div>
-                              <pre className="max-h-[420px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-slate-100">
+                              <pre className="max-h-[420px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-[#ECEBE6]">
                                 <code>{displayCode}</code>
                               </pre>
                             </div>
@@ -1325,15 +1337,15 @@ export function DocsPage() {
 
           {/* Section 3: Error Codes Reference */}
           <section id="doc-sec-errors" className="scroll-mt-6 space-y-3.5">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50/80 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]">
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-base font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                   {t("3. 网关与解码错误码速查", "3. Gateway & Solver Error Codes")}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#52524E] dark:text-[#A8A7A1]">
                   {t(
                     "所有错误响应均返回标准 JSON（包含 errorId: 1、errorCode 与 errorDescription）以及 X-Trawl-Request-ID 追踪头。",
                     "All error responses return standardized JSON (errorId: 1, errorCode, errorDescription) with X-Trawl-Request-ID header.",
@@ -1342,10 +1354,10 @@ export function DocsPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-xs backdrop-blur-sm dark:border-slate-700/70 dark:bg-[#1F242E]">
+            <div className="overflow-hidden rounded-2xl border border-[#17181A]/[0.09] bg-white dark:border-white/[0.09] dark:bg-[#1D1F23]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-700/70 dark:bg-[#181C24]/70 dark:text-slate-400">
+                  <thead className="border-b border-[#17181A]/[0.08] bg-[#F7F7F5] text-[11px] uppercase tracking-wider text-[#73726D] dark:border-white/[0.08] dark:bg-[#181A1E] dark:text-[#7E7D77]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">HTTP</th>
                       <th className="px-4 py-3 font-semibold">{t("错误码", "Error Code")}</th>
@@ -1353,40 +1365,49 @@ export function DocsPage() {
                       <th className="px-4 py-3 font-semibold">{t("排查建议", "Resolution")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-700/70">
+                  <tbody className="divide-y divide-[#17181A]/[0.07] dark:divide-white/[0.07]">
                     {ERROR_CODES.map((row) => (
                       <tr
                         key={`${row.status}-${row.code}`}
-                        className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                        className="transition hover:bg-[#F7F7F5] dark:hover:bg-white/[0.025]"
                       >
                         <td className="whitespace-nowrap px-4 py-3">
-                          <Badge variant={row.variant} className="font-mono tabular-nums">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
+                              row.tone === "crimson"
+                                ? "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
+                                : "border-[#DCD6CA] bg-[#EFECE6] text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#2A2824] dark:text-[#C5BEB2]"
+                            }`}
+                          >
                             {row.status}
-                          </Badge>
+                          </span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
                           <div className="flex items-center gap-1.5">
-                            <code className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800 dark:bg-[#181C24] dark:text-slate-200">
+                            <code className="rounded-md border border-[#17181A]/[0.08] bg-[#F3F3F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#17181A] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#F3F2EE]">
                               {row.code}
                             </code>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{t(row.zh, row.en)}</td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{t(row.fixZh, row.fixEn)}</td>
+                        <td className="px-4 py-3 text-[#17181A] dark:text-[#F3F2EE]">{t(row.zh, row.en)}</td>
+                        <td className="px-4 py-3 text-[#52524E] dark:text-[#A8A7A1]">{t(row.fixZh, row.fixEn)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500 dark:border-slate-700/70 dark:bg-[#181C24]/70 dark:text-slate-400">
+              <div className="flex items-center justify-between border-t border-[#17181A]/[0.08] bg-[#F7F7F5] px-4 py-2.5 text-[11px] text-[#52524E] dark:border-white/[0.08] dark:bg-[#181A1E] dark:text-[#A8A7A1]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                  <Shield className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
                   {t(
                     "被网关拦截的鉴权/限流/额度请求也会自动记入「调用日志」便于审计。",
                     "Blocked auth, rate-limit, and quota requests are automatically recorded in Usage Logs.",
                   )}
                 </span>
-                <a href="#/logs" className="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                <a
+                  href="#/logs"
+                  className="font-medium text-[#17181A] underline underline-offset-4 hover:opacity-70 dark:text-[#F3F2EE]"
+                >
                   {t("查看日志", "View Logs")}
                 </a>
               </div>

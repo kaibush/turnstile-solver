@@ -7,7 +7,6 @@ import {
   Copy,
   FlaskConical,
   KeyRound,
-  Languages,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -112,22 +111,52 @@ const SIDEBAR_STORAGE_KEY = "trawl_console_sidebar_collapsed"
 export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="trawl-brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#2563EB" />
-          <stop offset="100%" stopColor="#1E40AF" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#trawl-brand-grad)" />
+      <rect width="64" height="64" rx="15" className="fill-[#17181A] dark:fill-[#F3F2EE]" />
       <path
-        d="M18 22h28M32 22v22M22 36l10 8 10-8"
-        stroke="#ffffff"
-        strokeWidth="5"
+        d="M18 21h28M32 21v23M22.5 35.5L32 44l9.5-8.5"
+        className="stroke-[#F7F7F5] dark:stroke-[#17181A]"
+        strokeWidth="4.75"
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
       />
     </svg>
+  )
+}
+
+export function EditorialLangSwitch({ lang, onChange }: { lang: "zh" | "en"; onChange: (next: "zh" | "en") => void }) {
+  return (
+    <div className="relative inline-flex h-9 items-center rounded-xl bg-[#17181A]/[0.055] p-[3px] dark:bg-white/[0.06]">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[3px] left-[3px] h-[30px] w-[34px] rounded-[9px] bg-white shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#2C2E34] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09),0_2px_6px_rgba(0,0,0,0.35)]"
+        style={{ transform: lang === "en" ? "translateX(34px)" : "translateX(0px)" }}
+      />
+      <button
+        type="button"
+        aria-pressed={lang === "zh"}
+        onClick={() => onChange("zh")}
+        className={`relative z-[1] flex h-[30px] w-[34px] items-center justify-center text-[11.5px] font-semibold transition-colors ${
+          lang === "zh"
+            ? "text-[#17181A] dark:text-[#F3F2EE]"
+            : "text-[#73726D] hover:text-[#17181A] dark:text-[#8E8D87] dark:hover:text-[#F3F2EE]"
+        }`}
+      >
+        中
+      </button>
+      <button
+        type="button"
+        aria-pressed={lang === "en"}
+        onClick={() => onChange("en")}
+        className={`relative z-[1] flex h-[30px] w-[34px] items-center justify-center text-[11px] font-semibold tracking-tight transition-colors ${
+          lang === "en"
+            ? "text-[#17181A] dark:text-[#F3F2EE]"
+            : "text-[#73726D] hover:text-[#17181A] dark:text-[#8E8D87] dark:hover:text-[#F3F2EE]"
+        }`}
+      >
+        EN
+      </button>
+    </div>
   )
 }
 
@@ -247,7 +276,7 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
               ? `${t("配额", "Quota")}: ${t("无限制", "Unlimited")}`
               : `${t("已用配额", "Quota Used")}: ${formatNumber(quotaUsed)} / ${formatQuota(quotaLimit, lang)}`
           }
-          className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/90 text-xs font-bold text-blue-600 transition-colors hover:border-blue-300 hover:bg-blue-50/70 dark:border-white/10 dark:bg-[#252B37] dark:text-blue-300 dark:hover:border-blue-400/40"
+          className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[#17181A]/[0.08] bg-[#F4F4F1] text-xs font-bold text-[#17181A] transition-colors hover:border-[#17181A]/20 hover:bg-[#ECECE8] dark:border-white/[0.09] dark:bg-[#222429] dark:text-[#F3F2EE] dark:hover:border-white/20"
         >
           {quotaUnlimited ? "∞" : `${quotaPct}%`}
         </button>
@@ -255,9 +284,9 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
     }
 
     return (
-      <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-white/8 dark:bg-[#252B37]/65">
+      <div className="rounded-xl border border-[#17181A]/[0.07] bg-[#F4F4F1] p-3.5 dark:border-white/[0.08] dark:bg-[#222429]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#73726D] dark:text-[#8E8D87]">
             {t("我的额度", "My Quota")}
           </span>
           {quotaUnlimited ? (
@@ -265,23 +294,27 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
               {t("无限制", "Unlimited")}
             </Badge>
           ) : (
-            <span className="tabular-nums text-[11px] font-semibold text-blue-600 dark:text-blue-300">{quotaPct}%</span>
+            <span className="tabular-nums text-[11px] font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+              {quotaPct}%
+            </span>
           )}
         </div>
         <div className="tabular-nums mt-1.5 flex items-baseline justify-between">
-          <span className="text-base font-bold text-slate-900 dark:text-slate-100">{formatNumber(quotaUsed)}</span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="text-base font-bold tracking-tight text-[#17181A] dark:text-[#F3F2EE]">
+            {formatNumber(quotaUsed)}
+          </span>
+          <span className="text-[11px] text-[#73726D] dark:text-[#8E8D87]">
             / {quotaUnlimited ? t("无上限", "∞") : formatQuota(quotaLimit, lang)}
           </span>
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
+        <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#17181A]/[0.09] dark:bg-white/[0.1]">
           <div
             className={`h-full rounded-full transition-all duration-500 ${
               quotaUnlimited
-                ? "w-full bg-sky-600/80 dark:bg-sky-400/80"
+                ? "w-full bg-[#17181A]/75 dark:bg-[#F3F2EE]/80"
                 : quotaPct >= 90
-                  ? "bg-rose-600 dark:bg-rose-500"
-                  : "bg-blue-600 dark:bg-blue-500"
+                  ? "bg-[#B83B3B] dark:bg-[#E06C6C]"
+                  : "bg-[#17181A] dark:bg-[#F3F2EE]"
             }`}
             style={quotaUnlimited ? undefined : { width: `${Math.max(4, quotaPct)}%` }}
           />
@@ -292,16 +325,16 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
 
   return (
     <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)]">
-      {/* Dismissible Global Announcement Banner */}
+      {/* Dismissible Editorial Ink Announcement Ribbon */}
       {showAnnouncement && (
-        <div className="relative z-40 border-b border-blue-200/80 bg-blue-50/95 px-4 py-2 text-xs text-blue-900 dark:border-blue-400/20 dark:bg-blue-500/12 dark:text-blue-200">
+        <div className="relative z-40 border-b border-white/[0.08] bg-[#17181A] px-4 py-2 text-xs text-[#F7F7F5] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#F3F2EE]">
           <div className="mx-auto flex max-w-[1600px] items-center justify-center gap-2.5 pr-7">
-            <Megaphone className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-            <p className="truncate font-medium">{announcement}</p>
+            <Megaphone className="h-3.5 w-3.5 shrink-0 text-[#A8A7A1]" />
+            <p className="truncate font-medium tracking-[-0.01em]">{announcement}</p>
             <button
               type="button"
               onClick={() => setDismissedAnnouncement(announcement)}
-              className="absolute right-3 rounded-md p-1 text-blue-700/70 transition-colors hover:bg-blue-600/10 hover:text-blue-900 dark:text-blue-300/70 dark:hover:bg-blue-400/15 dark:hover:text-blue-100"
+              className="absolute right-3 rounded-md p-1 text-[#A8A7A1] transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Dismiss announcement"
             >
               <X className="h-3.5 w-3.5" />
@@ -311,28 +344,28 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
       )}
 
       <div className="flex min-h-screen">
-        {/* Desktop Collapsible Sidebar */}
+        {/* Desktop Collapsible Gallery Sidebar */}
         <aside
-          className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/80 bg-white transition-[width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex dark:border-white/8 dark:bg-[#1B2029] ${
+          className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[#17181A]/[0.08] bg-white transition-[width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex dark:border-white/[0.08] dark:bg-[#191A1E] ${
             collapsed ? "w-[74px]" : "w-[248px]"
           }`}
         >
           {/* Brand Header */}
-          <div className="flex h-16 items-center justify-between border-b border-slate-200/75 px-3.5 dark:border-white/8">
+          <div className="flex h-16 items-center justify-between border-b border-[#17181A]/[0.07] px-3.5 dark:border-white/[0.07]">
             <button
               type="button"
               onClick={() => handleSelectNav("dashboard")}
               className={`flex items-center gap-2.5 overflow-hidden text-left ${collapsed ? "mx-auto" : "min-w-0"}`}
             >
-              <BrandMark className="h-8 w-8 shrink-0 shadow-xs" />
+              <BrandMark className="h-8 w-8 shrink-0" />
               {!collapsed && (
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  <div className="truncate text-sm font-bold tracking-[-0.02em] text-[#17181A] dark:text-[#F3F2EE]">
                     {siteName}
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[#73726D] dark:text-[#8E8D87]">
                     <span>Gateway Studio</span>
-                    <span className="rounded bg-blue-50 px-1 py-0.2 text-[9.5px] font-semibold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                    <span className="rounded bg-[#17181A]/[0.06] px-1.5 py-0.2 font-mono text-[9.5px] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]">
                       v2
                     </span>
                   </div>
@@ -345,7 +378,7 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                 type="button"
                 onClick={toggleCollapsed}
                 title={t("收起侧边栏", "Collapse sidebar")}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/8 dark:hover:text-slate-200"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.05] hover:text-[#17181A] dark:hover:bg-white/[0.07] dark:hover:text-[#F3F2EE]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -358,22 +391,21 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                 type="button"
                 onClick={toggleCollapsed}
                 title={t("展开侧边栏", "Expand sidebar")}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/8 dark:hover:text-slate-200"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.05] hover:text-[#17181A] dark:hover:bg-white/[0.07] dark:hover:text-[#F3F2EE]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}
 
-          {/* Grouped Navigation with Crisp Per-Item Active State */}
+          {/* Grouped Monochrome Navigation */}
           <div className="flex-1 overflow-y-auto px-2.5 py-4">
-            {/* Group 1: Console */}
             {!collapsed && (
-              <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9A9993] dark:text-[#777670]">
                 {t("控制台", "Workspace")}
               </div>
             )}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {workspaceItems.map((item) => {
                 const Icon = item.icon
                 const active = route === item.id
@@ -383,23 +415,23 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                     type="button"
                     onClick={() => handleSelectNav(item.id)}
                     title={collapsed ? (lang === "zh" ? item.labelZh : item.labelEn) : undefined}
-                    className={`relative flex w-full items-center overflow-hidden rounded-xl py-2.5 text-sm font-medium transition-colors ${
+                    className={`relative flex w-full items-center overflow-hidden rounded-xl py-2.5 text-[13.5px] transition-colors ${
                       collapsed ? "justify-center px-0" : "gap-3 px-3"
                     } ${
                       active
-                        ? "bg-blue-50/90 text-blue-700 ring-1 ring-inset ring-blue-200/75 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20"
-                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/6 dark:hover:text-slate-100"
+                        ? "bg-[#17181A]/[0.06] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+                        : "font-medium text-[#52524E] hover:bg-[#17181A]/[0.035] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.05] dark:hover:text-[#F3F2EE]"
                     }`}
                   >
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-blue-600 dark:bg-blue-400"
+                        className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#17181A] dark:bg-[#F3F2EE]"
                       />
                     )}
                     <Icon
-                      className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                        active ? "text-blue-600 dark:text-blue-400" : ""
+                      className={`h-[17px] w-[17px] shrink-0 transition-colors ${
+                        active ? "text-[#17181A] dark:text-[#F3F2EE]" : "text-[#73726D] dark:text-[#8E8D87]"
                       }`}
                     />
                     {!collapsed && <span className="truncate">{lang === "zh" ? item.labelZh : item.labelEn}</span>}
@@ -408,17 +440,16 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
               })}
             </div>
 
-            {/* Group 2: Admin Only */}
             {adminItems.length > 0 && (
               <div className="mt-6">
                 {!collapsed ? (
-                  <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9A9993] dark:text-[#777670]">
                     {t("系统管理", "Administration")}
                   </div>
                 ) : (
-                  <div className="mx-3 my-3 h-px bg-slate-200/80 dark:bg-white/8" />
+                  <div className="mx-3 my-3 h-px bg-[#17181A]/[0.08] dark:bg-white/[0.08]" />
                 )}
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {adminItems.map((item) => {
                     const Icon = item.icon
                     const active = route === item.id
@@ -428,23 +459,23 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                         type="button"
                         onClick={() => handleSelectNav(item.id)}
                         title={collapsed ? (lang === "zh" ? item.labelZh : item.labelEn) : undefined}
-                        className={`relative flex w-full items-center overflow-hidden rounded-xl py-2.5 text-sm font-medium transition-colors ${
+                        className={`relative flex w-full items-center overflow-hidden rounded-xl py-2.5 text-[13.5px] transition-colors ${
                           collapsed ? "justify-center px-0" : "gap-3 px-3"
                         } ${
                           active
-                            ? "bg-blue-50/90 text-blue-700 ring-1 ring-inset ring-blue-200/75 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20"
-                            : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/6 dark:hover:text-slate-100"
+                            ? "bg-[#17181A]/[0.06] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+                            : "font-medium text-[#52524E] hover:bg-[#17181A]/[0.035] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.05] dark:hover:text-[#F3F2EE]"
                         }`}
                       >
                         {active && (
                           <span
                             aria-hidden="true"
-                            className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-blue-600 dark:bg-blue-400"
+                            className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#17181A] dark:bg-[#F3F2EE]"
                           />
                         )}
                         <Icon
-                          className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                            active ? "text-blue-600 dark:text-blue-400" : ""
+                          className={`h-[17px] w-[17px] shrink-0 transition-colors ${
+                            active ? "text-[#17181A] dark:text-[#F3F2EE]" : "text-[#73726D] dark:text-[#8E8D87]"
                           }`}
                         />
                         {!collapsed && <span className="truncate">{lang === "zh" ? item.labelZh : item.labelEn}</span>}
@@ -457,34 +488,36 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
           </div>
 
           {/* Bottom User Quota Mini-Card */}
-          <div className="border-t border-slate-200/75 p-3 dark:border-white/8">{renderQuotaMiniCard(collapsed)}</div>
+          <div className="border-t border-[#17181A]/[0.07] p-3 dark:border-white/[0.07]">
+            {renderQuotaMiniCard(collapsed)}
+          </div>
         </aside>
 
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Sticky Translucent Top Header */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 dark:border-white/8 dark:bg-[#1B2029]/90">
+          {/* Sticky Translucent Gallery Header */}
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#17181A]/[0.08] bg-[#F7F7F5]/85 px-4 backdrop-blur-xl sm:px-6 dark:border-white/[0.08] dark:bg-[#151619]/85">
             {/* Left: Mobile Trigger + Page Title */}
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 transition-colors hover:bg-slate-50 lg:hidden dark:border-white/10 dark:bg-[#252B37] dark:text-slate-300"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17181A]/[0.1] bg-white text-[#52524E] transition-colors hover:bg-[#17181A]/[0.04] hover:text-[#17181A] lg:hidden dark:border-white/[0.1] dark:bg-[#1D1F23] dark:text-[#A8A7A1]"
                 aria-label="Open menu"
               >
                 <Menu className="h-4.5 w-4.5" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
+                <h1 className="truncate text-[15px] font-semibold tracking-[-0.02em] text-[#17181A] sm:text-base dark:text-[#F3F2EE]">
                   {lang === "zh" ? activeNav.labelZh : activeNav.labelEn}
                 </h1>
-                <p className="hidden truncate text-xs text-slate-500 sm:block dark:text-slate-400">
+                <p className="hidden truncate text-xs text-[#73726D] sm:block dark:text-[#8E8D87]">
                   {lang === "zh" ? activeNav.descZh : activeNav.descEn}
                 </p>
               </div>
             </div>
 
-            {/* Right: Shield Pill, Gateway URL, Theme, Language, Avatar */}
+            {/* Right: Shield Pill, Gateway URL, Sliding Lang Knob, Theme, Avatar */}
             <div className="flex shrink-0 items-center gap-2">
               {/* Security Shield Status Pill */}
               <button
@@ -499,16 +532,18 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                 }
                 className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all md:inline-flex ${
                   shieldOn
-                    ? "border-sky-200/80 bg-sky-50/80 text-sky-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300"
-                    : "border-stone-300/90 bg-stone-100/90 text-stone-700 dark:border-stone-600/50 dark:bg-stone-700/35 dark:text-stone-300"
-                } ${isAdmin ? "cursor-pointer hover:brightness-95" : "cursor-default"}`}
+                    ? "border-[#17181A]/[0.12] bg-white text-[#17181A] shadow-[0_1px_2px_rgba(23,24,26,0.04)] dark:border-white/[0.14] dark:bg-[#1D1F23] dark:text-[#F3F2EE]"
+                    : "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
+                } ${isAdmin ? "cursor-pointer hover:border-[#17181A]/25 dark:hover:border-white/25" : "cursor-default"}`}
               >
                 <span className="relative flex h-2 w-2">
                   {shieldOn && (
-                    <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-sky-400" />
+                    <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#17181A]/45 dark:bg-[#F3F2EE]/45" />
                   )}
                   <span
-                    className={`relative inline-flex h-2 w-2 rounded-full ${shieldOn ? "bg-sky-600 dark:bg-sky-400" : "bg-stone-500 dark:bg-stone-400"}`}
+                    className={`relative inline-flex h-2 w-2 rounded-full ${
+                      shieldOn ? "bg-[#17181A] dark:bg-[#F3F2EE]" : "bg-[#B83B3B] dark:bg-[#F09292]"
+                    }`}
                   />
                 </span>
                 {shieldOn ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}
@@ -521,27 +556,19 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                   type="button"
                   onClick={handleCopyGatewayUrl}
                   title={`${t("点击复制网关地址", "Copy Gateway URL")}: ${gatewayUrl}`}
-                  className="hidden items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-2.5 py-1.5 font-mono text-[11.5px] text-slate-600 transition-all hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 active:scale-[0.98] xl:inline-flex dark:border-white/10 dark:bg-[#252B37] dark:text-slate-300 dark:hover:border-blue-400/40 dark:hover:text-blue-300"
+                  className="hidden h-9 items-center gap-1.5 rounded-xl border border-[#17181A]/[0.09] bg-white px-2.5 font-mono text-[11.5px] text-[#52524E] transition-all hover:border-[#17181A]/25 hover:text-[#17181A] active:scale-[0.98] xl:inline-flex dark:border-white/[0.09] dark:bg-[#1D1F23] dark:text-[#A8A7A1] dark:hover:border-white/25 dark:hover:text-[#F3F2EE]"
                 >
                   <span className="max-w-[165px] truncate">{shortGatewayUrl}</span>
                   {copiedUrl ? (
-                    <Check className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+                    <Check className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 opacity-70" />
+                    <Copy className="h-3.5 w-3.5 opacity-60" />
                   )}
                 </button>
               )}
 
-              {/* Language Switcher */}
-              <button
-                type="button"
-                onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-                title={t("切换语言", "Switch language")}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200/80 bg-white px-2.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-[#252B37] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
-              >
-                <Languages className="h-3.5 w-3.5 opacity-80" />
-                <span>{lang === "zh" ? "EN" : "中"}</span>
-              </button>
+              {/* Effect Atlas Sliding-Knob Language Switcher */}
+              <EditorialLangSwitch lang={lang} onChange={setLang} />
 
               {/* Theme Toggle */}
               <button
@@ -552,9 +579,9 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                     ? t("切换浅色主题", "Switch to light mode")
                     : t("切换深色主题", "Switch to dark mode")
                 }
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-[#252B37] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17181A]/[0.09] bg-white text-[#52524E] transition-colors hover:border-[#17181A]/25 hover:text-[#17181A] active:scale-[0.97] dark:border-white/[0.09] dark:bg-[#1D1F23] dark:text-[#A8A7A1] dark:hover:border-white/25 dark:hover:text-[#F3F2EE]"
               >
-                {theme === "dark" ? <Sun className="h-4 w-4 text-slate-200" /> : <Moon className="h-4 w-4" />}
+                {theme === "dark" ? <Sun className="h-4 w-4 text-[#F3F2EE]" /> : <Moon className="h-4 w-4" />}
               </button>
 
               {/* User Avatar Dropdown */}
@@ -562,31 +589,31 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={() => setMenuOpen((prev) => !prev)}
-                  className="flex h-9 items-center gap-2 rounded-xl border border-slate-200/80 bg-white pr-2.5 pl-1.5 transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-white/10 dark:bg-[#252B37] dark:hover:border-white/20"
+                  className="flex h-9 items-center gap-2 rounded-xl border border-[#17181A]/[0.09] bg-white pr-2.5 pl-1.5 transition-colors hover:border-[#17181A]/25 dark:border-white/[0.09] dark:bg-[#1D1F23] dark:hover:border-white/25"
                 >
-                  <div className="flex h-6.5 w-6.5 items-center justify-center rounded-lg bg-blue-600 text-[11px] font-bold text-white dark:bg-blue-500">
+                  <div className="flex h-6.5 w-6.5 items-center justify-center rounded-lg bg-[#17181A] text-[11px] font-bold text-white dark:bg-[#F3F2EE] dark:text-[#17181A]">
                     {initials}
                   </div>
-                  <span className="hidden max-w-[100px] truncate text-xs font-semibold text-slate-700 sm:inline dark:text-slate-200">
+                  <span className="hidden max-w-[100px] truncate text-xs font-semibold text-[#17181A] sm:inline dark:text-[#F3F2EE]">
                     {user?.displayName || user?.username}
                   </span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
+                    className={`h-3.5 w-3.5 text-[#9A9993] transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
                   />
                 </button>
 
                 {menuOpen && (
                   <div className="studio-glass animate-modal-spring absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl p-1.5">
-                    <div className="border-b border-slate-200/75 px-3 py-2.5 dark:border-white/8">
+                    <div className="border-b border-[#17181A]/[0.08] px-3 py-2.5 dark:border-white/[0.08]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="truncate text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                           {user?.displayName || user?.username}
                         </span>
                         <Badge variant={isAdmin ? "indigo" : "neutral"} className="!px-2 !py-0 !text-[10px]">
                           {isAdmin ? t("管理员", "Admin") : t("成员", "User")}
                         </Badge>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 truncate text-xs text-[#73726D] dark:text-[#8E8D87]">
                         @{user?.username}
                         {user?.email ? ` · ${user.email}` : ""}
                       </p>
@@ -599,9 +626,9 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                           setMenuOpen(false)
                           handleSelectNav("keys")
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/6"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#17181A] transition-colors hover:bg-[#17181A]/[0.05] dark:text-[#F3F2EE] dark:hover:bg-white/[0.06]"
                       >
-                        <KeyRound className="h-3.5 w-3.5 text-slate-400" />
+                        <KeyRound className="h-3.5 w-3.5 text-[#73726D]" />
                         <span>{t("我的 API 密钥", "My API Keys")}</span>
                       </button>
 
@@ -611,9 +638,9 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                           setMenuOpen(false)
                           handleSelectNav("logs")
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/6"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#17181A] transition-colors hover:bg-[#17181A]/[0.05] dark:text-[#F3F2EE] dark:hover:bg-white/[0.06]"
                       >
-                        <UserIcon className="h-3.5 w-3.5 text-slate-400" />
+                        <UserIcon className="h-3.5 w-3.5 text-[#73726D]" />
                         <span>{t("个人调用记录", "Usage History")}</span>
                       </button>
 
@@ -624,19 +651,19 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                             setMenuOpen(false)
                             handleSelectNav("settings")
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/6"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#17181A] transition-colors hover:bg-[#17181A]/[0.05] dark:text-[#F3F2EE] dark:hover:bg-white/[0.06]"
                         >
-                          <Settings className="h-3.5 w-3.5 text-slate-400" />
+                          <Settings className="h-3.5 w-3.5 text-[#73726D]" />
                           <span>{t("系统设置", "System Settings")}</span>
                         </button>
                       )}
                     </div>
 
-                    <div className="border-t border-slate-200/75 pt-1 dark:border-white/8">
+                    <div className="border-t border-[#17181A]/[0.08] pt-1 dark:border-white/[0.08]">
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/12"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#B83B3B] transition-colors hover:bg-[#FDF2F2] dark:text-[#F09292] dark:hover:bg-[#2F1D1E]"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         <span>{t("退出登录", "Sign Out")}</span>
@@ -660,28 +687,30 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileOpen(false)}
-            className="animate-fade-in fixed inset-0 bg-slate-900/35 backdrop-blur-xs dark:bg-slate-950/55"
+            className="animate-fade-in fixed inset-0 bg-[#17181A]/32 backdrop-blur-xs dark:bg-[#0D0E10]/65"
           />
-          <div className="relative z-10 flex h-full w-[280px] max-w-[84vw] flex-col border-r border-slate-200/80 bg-white shadow-2xl dark:border-white/8 dark:bg-[#1B2029]">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200/75 px-4 dark:border-white/8">
+          <div className="relative z-10 flex h-full w-[280px] max-w-[84vw] flex-col border-r border-[#17181A]/[0.09] bg-white shadow-2xl dark:border-white/[0.09] dark:bg-[#191A1E]">
+            <div className="flex h-16 items-center justify-between border-b border-[#17181A]/[0.07] px-4 dark:border-white/[0.07]">
               <div className="flex items-center gap-2.5">
                 <BrandMark className="h-8 w-8" />
-                <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{siteName}</span>
+                <span className="text-sm font-bold tracking-[-0.02em] text-[#17181A] dark:text-[#F3F2EE]">
+                  {siteName}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/8 dark:hover:text-slate-200"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9A9993] hover:bg-[#17181A]/[0.05] hover:text-[#17181A] dark:hover:bg-white/[0.07] dark:hover:text-[#F3F2EE]"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-3 py-4">
-              <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9A9993] dark:text-[#777670]">
                 {t("控制台", "Workspace")}
               </div>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {workspaceItems.map((item) => {
                   const Icon = item.icon
                   const active = route === item.id
@@ -690,19 +719,21 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectNav(item.id)}
-                      className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                      className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
                         active
-                          ? "bg-blue-50/90 text-blue-700 ring-1 ring-inset ring-blue-200/75 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20"
-                          : "text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-white/6"
+                          ? "bg-[#17181A]/[0.06] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+                          : "font-medium text-[#52524E] hover:bg-[#17181A]/[0.035] dark:text-[#A8A7A1] dark:hover:bg-white/[0.05]"
                       }`}
                     >
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-blue-600 dark:bg-blue-400"
+                          className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#17181A] dark:bg-[#F3F2EE]"
                         />
                       )}
-                      <Icon className={`h-[18px] w-[18px] ${active ? "text-blue-600 dark:text-blue-400" : ""}`} />
+                      <Icon
+                        className={`h-[17px] w-[17px] ${active ? "text-[#17181A] dark:text-[#F3F2EE]" : "text-[#73726D]"}`}
+                      />
                       <span>{lang === "zh" ? item.labelZh : item.labelEn}</span>
                     </button>
                   )
@@ -711,10 +742,10 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
 
               {adminItems.length > 0 && (
                 <div className="mt-6">
-                  <div className="mb-2 px-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#9A9993] dark:text-[#777670]">
                     {t("系统管理", "Administration")}
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {adminItems.map((item) => {
                       const Icon = item.icon
                       const active = route === item.id
@@ -723,19 +754,21 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
                           key={item.id}
                           type="button"
                           onClick={() => handleSelectNav(item.id)}
-                          className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                          className={`relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 text-[13.5px] transition-colors ${
                             active
-                              ? "bg-blue-50/90 text-blue-700 ring-1 ring-inset ring-blue-200/75 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-400/20"
-                              : "text-slate-600 hover:bg-slate-100/80 dark:text-slate-400 dark:hover:bg-white/6"
+                              ? "bg-[#17181A]/[0.06] font-semibold text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+                              : "font-medium text-[#52524E] hover:bg-[#17181A]/[0.035] dark:text-[#A8A7A1] dark:hover:bg-white/[0.05]"
                           }`}
                         >
                           {active && (
                             <span
                               aria-hidden="true"
-                              className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-blue-600 dark:bg-blue-400"
+                              className="absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#17181A] dark:bg-[#F3F2EE]"
                             />
                           )}
-                          <Icon className={`h-[18px] w-[18px] ${active ? "text-blue-600 dark:text-blue-400" : ""}`} />
+                          <Icon
+                            className={`h-[17px] w-[17px] ${active ? "text-[#17181A] dark:text-[#F3F2EE]" : "text-[#73726D]"}`}
+                          />
                           <span>{lang === "zh" ? item.labelZh : item.labelEn}</span>
                         </button>
                       )
@@ -745,7 +778,9 @@ export function AppShell({ route, onNavigate, children }: AppShellProps) {
               )}
             </div>
 
-            <div className="border-t border-slate-200/75 p-3 dark:border-white/8">{renderQuotaMiniCard(false)}</div>
+            <div className="border-t border-[#17181A]/[0.07] p-3 dark:border-white/[0.07]">
+              {renderQuotaMiniCard(false)}
+            </div>
           </div>
         </div>
       )}

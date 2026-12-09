@@ -3,6 +3,7 @@ import type { MouseEvent as ReactMouseEvent } from "react"
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { formatDuration, formatNumber } from "../../lib/api"
 import { useI18n } from "../../lib/i18n"
+import { useTheme } from "../../lib/theme"
 import type { OverviewResponse } from "../../types/api"
 
 export type TimelinePoint = OverviewResponse["timeline"][number]
@@ -28,7 +29,6 @@ function buildSmoothPath(points: CoordPoint[]): string {
     return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)} L ${points[1].x.toFixed(1)} ${points[1].y.toFixed(1)}`
   }
 
-  // Monotone cubic interpolation (Fritsch-Carlson) so curves never overshoot below baseline
   const n = points.length
   const dxs: number[] = []
   const dys: number[] = []
@@ -96,6 +96,8 @@ function niceMax(rawMax: number): number {
 
 export function TrafficChart({ data, loading = false, height = 256, className = "" }: TrafficChartProps) {
   const { t } = useI18n()
+  const { theme } = useTheme()
+  const isDark = theme === "dark"
   const uid = useId().replace(/:/g, "")
   const containerRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(640)
@@ -214,20 +216,25 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
   const activeX = hoverIndex !== null && chart ? chart.totalPts[hoverIndex]?.x : null
   const tooltipOnLeft = activeX !== null && activeX > width * 0.62
 
+  const totalStroke = isDark ? "#F3F2EE" : "#17181A"
+  const successStroke = isDark ? "#A8A7A1" : "#73726D"
+  const failedStroke = isDark ? "#F08A8A" : "#B83B3B"
+  const pointHaloStroke = isDark ? "#1D1F23" : "#FFFFFF"
+
   return (
     <div className={`flex flex-col ${className}`}>
-      {/* Interactive Legend Pills */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      {/* Editorial Print Legend Pills */}
+      <div className="mb-3.5 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => toggleSeries("total")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.total
-              ? "border-blue-200/90 bg-blue-50/80 text-blue-700 dark:border-blue-400/25 dark:bg-blue-500/15 dark:text-blue-300"
-              : "border-slate-200/70 bg-transparent text-slate-400 line-through dark:border-white/10 dark:text-slate-500"
+              ? "border-[#17181A]/20 bg-[#17181A]/[0.05] text-[#17181A] dark:border-white/20 dark:bg-white/[0.08] dark:text-[#F3F2EE]"
+              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+          <span className="h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
           {t("总请求", "Total")}
         </button>
 
@@ -236,11 +243,11 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
           onClick={() => toggleSeries("success")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.success
-              ? "border-sky-200/90 bg-sky-50/80 text-sky-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300"
-              : "border-slate-200/70 bg-transparent text-slate-400 line-through dark:border-white/10 dark:text-slate-500"
+              ? "border-[#17181A]/[0.12] bg-[#F7F7F5] text-[#52524E] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#A8A7A1]"
+              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-sky-600 dark:bg-sky-400" />
+          <span className="h-2 w-2 rounded-full bg-[#73726D] dark:bg-[#A8A7A1]" />
           {t("解码成功", "Success")}
         </button>
 
@@ -249,11 +256,11 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
           onClick={() => toggleSeries("failed")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.failed
-              ? "border-rose-200/90 bg-rose-50/80 text-rose-700 dark:border-rose-400/25 dark:bg-rose-500/15 dark:text-rose-300"
-              : "border-slate-200/70 bg-transparent text-slate-400 line-through dark:border-white/10 dark:text-slate-500"
+              ? "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
+              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-rose-600 dark:bg-rose-400" />
+          <span className="h-2 w-2 rounded-full bg-[#B83B3B] dark:bg-[#F08A8A]" />
           {t("失败 / 拦截", "Failed / Blocked")}
         </button>
       </div>
@@ -261,28 +268,28 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
       {/* Responsive SVG Canvas */}
       <div ref={containerRef} className="relative w-full" style={{ height }}>
         {loading ? (
-          <div className="flex h-full w-full flex-col justify-between rounded-xl border border-dashed border-slate-200/80 bg-slate-50/50 p-4 dark:border-white/10 dark:bg-[#1B2029]/60">
-            <div className="h-3 w-24 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
+          <div className="flex h-full w-full flex-col justify-between rounded-xl border border-dashed border-[#17181A]/[0.1] bg-[#F7F7F5]/60 p-4 dark:border-white/[0.1] dark:bg-[#191B1F]/70">
+            <div className="h-3 w-24 animate-pulse rounded bg-[#17181A]/[0.08] dark:bg-white/[0.08]" />
             <div className="flex h-32 items-end gap-3">
               {[42, 68, 52, 85, 60, 74, 90, 56, 64, 78].map((h, i) => (
                 <div
                   key={i}
-                  className="flex-1 animate-pulse rounded-t-md bg-blue-600/10 dark:bg-blue-400/15"
+                  className="flex-1 animate-pulse rounded-t-md bg-[#17181A]/[0.07] dark:bg-white/[0.08]"
                   style={{ height: `${h}%` }}
                 />
               ))}
             </div>
-            <div className="h-2.5 w-full animate-pulse rounded bg-slate-200/70 dark:bg-white/8" />
+            <div className="h-2.5 w-full animate-pulse rounded bg-[#17181A]/[0.06] dark:bg-white/[0.06]" />
           </div>
         ) : !chart ? (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/90 bg-slate-50/50 text-center dark:border-white/10 dark:bg-[#1B2029]/60">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-dashed border-[#17181A]/[0.1] bg-[#F7F7F5]/60 text-center dark:border-white/[0.1] dark:bg-[#191B1F]/60">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#17181A]/[0.06] text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]">
               <BarChart3 className="h-5 w-5" />
             </div>
-            <p className="mt-2.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+            <p className="mt-2.5 text-sm font-medium text-[#17181A] dark:text-[#F3F2EE]">
               {t("该时间段暂无调用流量", "No traffic recorded in this window")}
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[#73726D] dark:text-[#8E8D87]">
               {t(
                 "通过 API 密钥或解码实验室发起请求后，趋势曲线将实时绘制。",
                 "Traffic curves appear automatically after your first API call.",
@@ -301,20 +308,20 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
             >
               <defs>
                 <linearGradient id={`${uid}-total`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2563EB" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#2563EB" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor={totalStroke} stopOpacity={isDark ? "0.14" : "0.09"} />
+                  <stop offset="100%" stopColor={totalStroke} stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id={`${uid}-success`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0284C7" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#0284C7" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor={successStroke} stopOpacity={isDark ? "0.08" : "0.06"} />
+                  <stop offset="100%" stopColor={successStroke} stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id={`${uid}-failed`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#E11D48" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#E11D48" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor={failedStroke} stopOpacity="0.1" />
+                  <stop offset="100%" stopColor={failedStroke} stopOpacity="0" />
                 </linearGradient>
               </defs>
 
-              {/* Horizontal Dashed Gridlines + Y-Axis Labels */}
+              {/* Horizontal Hairline Gridlines + Y-Axis Labels */}
               {chart.yTicks.map((tick, idx) => (
                 <g key={idx}>
                   <line
@@ -324,14 +331,14 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                     y2={tick.y}
                     stroke="currentColor"
                     strokeOpacity={idx === 0 ? 0.14 : 0.08}
-                    strokeDasharray={idx === 0 ? undefined : "4 4"}
-                    className="text-slate-400 dark:text-slate-500"
+                    strokeDasharray={idx === 0 ? undefined : "3 4"}
+                    className="text-[#73726D] dark:text-[#8E8D87]"
                   />
                   <text
                     x={padding.left - 8}
                     y={tick.y + 3.5}
                     textAnchor="end"
-                    className="tabular-nums fill-slate-400 text-[10.5px] font-medium dark:fill-slate-500"
+                    className="tabular-nums fill-[#9A9993] font-mono text-[10px] font-medium dark:fill-[#777670]"
                   >
                     {tick.value >= 1000 ? `${(tick.value / 1000).toFixed(1)}k` : tick.value}
                   </text>
@@ -345,21 +352,21 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                   x={tick.x}
                   y={height - 8}
                   textAnchor="middle"
-                  className="tabular-nums fill-slate-400 text-[10.5px] font-medium dark:fill-slate-500"
+                  className="tabular-nums fill-[#9A9993] font-mono text-[10px] font-medium dark:fill-[#777670]"
                 >
                   {tick.label}
                 </text>
               ))}
 
-              {/* Series Areas & Strokes */}
+              {/* Series Areas & Editorial Strokes */}
               {visibleSeries.total && (
                 <g>
                   <path d={chart.totalArea} fill={`url(#${uid}-total)`} />
                   <path
                     d={chart.totalLine}
                     fill="none"
-                    stroke="#2563EB"
-                    strokeWidth={2.2}
+                    stroke={totalStroke}
+                    strokeWidth={2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -372,8 +379,9 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                   <path
                     d={chart.successLine}
                     fill="none"
-                    stroke="#0284C7"
-                    strokeWidth={2}
+                    stroke={successStroke}
+                    strokeWidth={1.65}
+                    strokeDasharray="5 3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -386,16 +394,16 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                   <path
                     d={chart.failedLine}
                     fill="none"
-                    stroke="#E11D48"
-                    strokeWidth={1.85}
-                    strokeDasharray="4 3"
+                    stroke={failedStroke}
+                    strokeWidth={1.65}
+                    strokeDasharray="2.5 3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </g>
               )}
 
-              {/* Interactive Crosshair & Active Data Points */}
+              {/* Interactive Crosshair & Active Ink Data Points */}
               {hoverIndex !== null && activeX !== null && (
                 <g className="pointer-events-none">
                   <line
@@ -403,9 +411,9 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                     x2={activeX}
                     y1={padding.top}
                     y2={baselineY}
-                    stroke="#2563EB"
-                    strokeWidth={1.25}
-                    strokeOpacity={0.4}
+                    stroke={totalStroke}
+                    strokeWidth={1}
+                    strokeOpacity={0.28}
                     strokeDasharray="3 3"
                   />
                   {visibleSeries.total && (
@@ -414,15 +422,15 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                         cx={chart.totalPts[hoverIndex].x}
                         cy={chart.totalPts[hoverIndex].y}
                         r={6.5}
-                        fill="#2563EB"
-                        fillOpacity={0.18}
+                        fill={totalStroke}
+                        fillOpacity={0.14}
                       />
                       <circle
                         cx={chart.totalPts[hoverIndex].x}
                         cy={chart.totalPts[hoverIndex].y}
-                        r={3.8}
-                        fill="#2563EB"
-                        stroke="#fff"
+                        r={3.6}
+                        fill={totalStroke}
+                        stroke={pointHaloStroke}
                         strokeWidth={1.8}
                       />
                     </>
@@ -432,17 +440,17 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                       <circle
                         cx={chart.successPts[hoverIndex].x}
                         cy={chart.successPts[hoverIndex].y}
-                        r={6}
-                        fill="#0284C7"
-                        fillOpacity={0.18}
+                        r={5.5}
+                        fill={successStroke}
+                        fillOpacity={0.16}
                       />
                       <circle
                         cx={chart.successPts[hoverIndex].x}
                         cy={chart.successPts[hoverIndex].y}
-                        r={3.5}
-                        fill="#0284C7"
-                        stroke="#fff"
-                        strokeWidth={1.8}
+                        r={3.2}
+                        fill={successStroke}
+                        stroke={pointHaloStroke}
+                        strokeWidth={1.6}
                       />
                     </>
                   )}
@@ -452,16 +460,16 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                         cx={chart.failedPts[hoverIndex].x}
                         cy={chart.failedPts[hoverIndex].y}
                         r={5.5}
-                        fill="#E11D48"
+                        fill={failedStroke}
                         fillOpacity={0.18}
                       />
                       <circle
                         cx={chart.failedPts[hoverIndex].x}
                         cy={chart.failedPts[hoverIndex].y}
-                        r={3.2}
-                        fill="#E11D48"
-                        stroke="#fff"
-                        strokeWidth={1.8}
+                        r={3.1}
+                        fill={failedStroke}
+                        stroke={pointHaloStroke}
+                        strokeWidth={1.6}
                       />
                     </>
                   )}
@@ -469,56 +477,56 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
               )}
             </svg>
 
-            {/* Floating Glassmorphic Tooltip */}
+            {/* Floating Editorial Tooltip */}
             {activePoint && activeX !== null && (
               <div
-                className="studio-glass pointer-events-none absolute top-2 z-20 w-[205px] rounded-xl p-3 text-xs transition-all duration-100"
+                className="studio-glass pointer-events-none absolute top-2 z-20 w-[208px] rounded-xl p-3 text-xs transition-all duration-100"
                 style={{
-                  left: tooltipOnLeft ? Math.max(8, activeX - 218) : Math.min(width - 213, activeX + 14),
+                  left: tooltipOnLeft ? Math.max(8, activeX - 220) : Math.min(width - 216, activeX + 14),
                 }}
               >
-                <div className="mb-2 flex items-center justify-between border-b border-slate-200/75 pb-1.5 dark:border-white/8">
-                  <span className="tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+                <div className="mb-2 flex items-center justify-between border-b border-[#17181A]/[0.08] pb-1.5 dark:border-white/[0.08]">
+                  <span className="tabular-nums font-mono font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                     {activePoint.label}
                   </span>
-                  <span className="tabular-nums text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
+                  <span className="tabular-nums text-[10.5px] font-medium text-[#73726D] dark:text-[#8E8D87]">
                     {formatDuration(activePoint.avgDurationMs)}
                   </span>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                      <span className="h-2 w-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
+                      <span className="h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
                       {t("总调用", "Total")}
                     </span>
-                    <span className="tabular-nums font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="tabular-nums font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                       {formatNumber(activePoint.total)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                      <span className="h-2 w-2 rounded-full bg-sky-600 dark:bg-sky-400" />
+                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
+                      <span className="h-2 w-2 rounded-full bg-[#73726D] dark:bg-[#A8A7A1]" />
                       {t("解码成功", "Success")}
                     </span>
-                    <span className="tabular-nums font-semibold text-sky-700 dark:text-sky-300">
+                    <span className="tabular-nums font-semibold text-[#17181A] dark:text-[#F3F2EE]">
                       {formatNumber(activePoint.success)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                      <span className="h-2 w-2 rounded-full bg-rose-600 dark:bg-rose-400" />
+                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
+                      <span className="h-2 w-2 rounded-full bg-[#B83B3B] dark:bg-[#F08A8A]" />
                       {t("解码失败", "Failed")}
                     </span>
-                    <span className="tabular-nums font-semibold text-rose-700 dark:text-rose-300">
+                    <span className="tabular-nums font-semibold text-[#B83B3B] dark:text-[#F09292]">
                       {formatNumber(activePoint.error)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                      <span className="h-2 w-2 rounded-full bg-stone-500 dark:bg-stone-400" />
+                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
+                      <span className="h-2 w-2 rounded-full bg-[#7A7265] dark:bg-[#B0A696]" />
                       {t("鉴权拦截", "Auth Denied")}
                     </span>
-                    <span className="tabular-nums font-semibold text-stone-700 dark:text-stone-300">
+                    <span className="tabular-nums font-semibold text-[#5C564C] dark:text-[#C5BEB2]">
                       {formatNumber(activePoint.authDenied)}
                     </span>
                   </div>
