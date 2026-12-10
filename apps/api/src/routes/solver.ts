@@ -317,6 +317,7 @@ export function solverRoute(
     query?: Record<string, unknown>,
     targetUrl?: string,
     id?: string,
+    skipRateLimit = false,
   ): { denied: Record<string, unknown> } | { denied: null; ctx: AuthContext | null } => {
     if (!auth) return { denied: null, ctx: null }
     const gate = enforceApiKey({
@@ -328,6 +329,7 @@ export function solverRoute(
       endpoint,
       targetUrl,
       requestId: id,
+      skipRateLimit,
     })
     if (!gate.allowed) {
       set.status = gate.status
@@ -561,7 +563,7 @@ export function solverRoute(
     .get("/result", ({ query, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
-      const gate = checkAuth(request, set, "GET /result", undefined, query, undefined, id)
+      const gate = checkAuth(request, set, "GET /result", undefined, query, undefined, id, true)
       if (gate.denied) return gate.denied
       const started = Date.now()
       const viewer = gate.ctx ? { userId: gate.ctx.user.id, isAdmin: gate.ctx.user.role === "admin" } : undefined
@@ -666,7 +668,7 @@ export function solverRoute(
     .post("/getTaskResult", ({ body, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
-      const gate = checkAuth(request, set, "POST /getTaskResult", body, undefined, undefined, id)
+      const gate = checkAuth(request, set, "POST /getTaskResult", body, undefined, undefined, id, true)
       if (gate.denied) return gate.denied
       const started = Date.now()
       const viewer = gate.ctx ? { userId: gate.ctx.user.id, isAdmin: gate.ctx.user.role === "admin" } : undefined

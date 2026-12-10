@@ -84,9 +84,10 @@ const QUOTA_PRESETS = [
 ]
 
 const RPM_PRESETS = [
-  { labelZh: "30 RPM", labelEn: "30 RPM", value: 30 },
-  { labelZh: "60 RPM", labelEn: "60 RPM", value: 60 },
   { labelZh: "120 RPM", labelEn: "120 RPM", value: 120 },
+  { labelZh: "300 RPM", labelEn: "300 RPM", value: 300 },
+  { labelZh: "600 RPM", labelEn: "600 RPM", value: 600 },
+  { labelZh: "1,200 RPM", labelEn: "1,200 RPM", value: 1200 },
   { labelZh: "不限 (0)", labelEn: "Unlimited (0)", value: 0 },
 ]
 
@@ -192,7 +193,7 @@ export function ApiKeysPage() {
   const [formName, setFormName] = useState("")
   const [formScopes, setFormScopes] = useState<ApiKeyScope[]>(["solver"])
   const [formQuotaLimit, setFormQuotaLimit] = useState<number>(-1)
-  const [formRpm, setFormRpm] = useState<number>(60)
+  const [formRpm, setFormRpm] = useState<number>(600)
   const [formExpiry, setFormExpiry] = useState<ExpiryPreset>("never")
   const [formIps, setFormIps] = useState("")
   const [savingForm, setSavingForm] = useState(false)
@@ -341,7 +342,7 @@ export function ApiKeysPage() {
     setFormName("")
     setFormScopes(["solver"])
     setFormQuotaLimit(-1)
-    setFormRpm(60)
+    setFormRpm(600)
     setFormExpiry("never")
     setFormIps("")
     setEditorOpen(true)
@@ -1189,6 +1190,12 @@ export function ApiKeysPage() {
                 onChange={(e) => setFormRpm(Number(e.target.value))}
                 className="w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 font-mono text-sm text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
               />
+              <p className="mt-1.5 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                {t(
+                  "填 0 表示不限速；异步轮询 /getTaskResult 与 /result 不计入限流。",
+                  "Set 0 for unlimited; polling /getTaskResult and /result does not consume RPM.",
+                )}
+              </p>
             </div>
           </div>
 

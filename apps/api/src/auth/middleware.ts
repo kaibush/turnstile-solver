@@ -100,6 +100,8 @@ export interface EnforceApiKeyOptions {
   targetUrl?: string
   requestId?: string
   requireAuthOverride?: boolean
+  /** Skip per-minute RPM counting for read-only polling routes like /getTaskResult and /result. */
+  skipRateLimit?: boolean
 }
 
 export type EnforceApiKeyResult =
@@ -131,7 +133,9 @@ export function enforceApiKey(options: EnforceApiKeyOptions): EnforceApiKeyResul
 
   const clientIp = getClientIp(options.request)
   const userAgent = options.request.headers.get("user-agent")
-  const decision = options.store.authorizeKey(rawKey ?? "", options.scope, clientIp)
+  const decision = options.store.authorizeKey(rawKey ?? "", options.scope, clientIp, {
+    skipRateLimit: options.skipRateLimit,
+  })
 
   if (!decision.ok) {
     const denialBody = {

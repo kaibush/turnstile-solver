@@ -747,6 +747,29 @@ export function SettingsPage() {
                       >
                         {t("默认单密钥限流 (RPM)", "Default Key Rate Limit (RPM)")}
                       </label>
+                      <div className="mb-2 flex flex-wrap gap-1.5">
+                        {[
+                          { label: "300", value: 300 },
+                          { label: "600", value: 600 },
+                          { label: "1,200", value: 1200 },
+                          { label: t("不限 (0)", "Unlimited (0)"), value: 0 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.value}
+                            type="button"
+                            onClick={() =>
+                              setSystemForm((prev) => (prev ? { ...prev, defaultKeyRpm: preset.value } : prev))
+                            }
+                            className={`rounded-lg border px-2 py-0.5 font-mono text-[11px] font-medium transition ${
+                              systemForm.defaultKeyRpm === preset.value
+                                ? "border-blue-500/60 bg-blue-50 text-blue-700 dark:border-blue-400/50 dark:bg-blue-500/15 dark:text-blue-300"
+                                : "border-slate-200/80 bg-white text-[#52525B] hover:bg-[#F8F9FB] dark:border-white/[0.08] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
                       <input
                         id="sys-default-rpm"
                         type="number"
@@ -757,6 +780,12 @@ export function SettingsPage() {
                         }
                         className="w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 font-mono text-sm text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
                       />
+                      <p className="mt-1.5 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                        {t(
+                          "填 0 表示不限速；异步轮询结果接口不计入 RPM 限流。",
+                          "0 means unlimited; task result polling endpoints do not consume RPM.",
+                        )}
+                      </p>
                     </div>
                     <div>
                       <label

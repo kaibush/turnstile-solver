@@ -430,4 +430,88 @@ describe("API key enforcement across decoding & scraping routes", () => {
     expect(longPayload).not.toBeNull()
     expect(longPayload?.endsWith("\n... [truncated]")).toBe(true)
   })
+
+  test("polling /getTaskResult and /result does not consume RPM rate limit", async () => {
+    const store = newAuthStore()
+    const metricsStore = new MetricsStore(true, ":memory:", true)
+    cleanupMetrics.push(metricsStore)
+    const { rawKey } = await seedUserWithKey(store, "poller", { rateLimitRpm: 1 })
+    const solution = { token: "tok-poll-ok", elapsed: 0.4, attempts: 1, user_agent: "ua" }
+    const tasks = new LocalSolverTasks(async () => solution, 8, 200, 600_000, metricsStore)
+    cleanupTasks.push(tasks)
+    const app = new Elysia().use(
+      solverRoute(
+        async () => solution,
+        tasks,
+        async () => ({
+          cf_clearance: {
+            name: "cf_clearance",
+            value: "val",
+            domain: "example.com",
+            path: "/",
+            expires: -1,
+            httpOnly: true,
+            secure: true,
+            sameSite: "Lax",
+          },
+          user_agent: "ua",
+        }),
+        metricsStore,
+        store,
+      ),
+    )
+
+    // Use the single RPM slot to create a task
+    const created = await app.handle(
+      new Request("http://localhost/createTask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          clientKey: rawKey,
+          task: {
+            type: "TurnstileTaskProxyless",
+            websiteURL: "https://example.com/",
+            websiteKey: "1x00000000000000000000AA",
+          },
+        }),
+      }),
+    )
+    expect(created.status).toBe(200)
+    const { taskId } = (await created.json()) as { taskId: string }
+
+    // Poll /getTaskResult and /result repeatedly — none should trigger 429
+    for (let i = 0; i < 5; i++) {
+      const pollPost = await app.handle(
+        new Request("http://localhost/getTaskResult", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ clientKey: rawKey, taskId }),
+        }),
+      )
+      expect(pollPost.status).toBe(200)
+
+      const pollGet = await app.handle(
+        new Request(`http://localhost/result?id=${encodeURIComponent(taskId)}&key=${encodeURIComponent(rawKey)}`),
+      )
+      expect(pollGet.status).toBe(200)
+    }
+
+    // A second /createTask within the same minute still respects the 1 RPM cap
+    const secondCreate = await app.handle(
+      new Request("http://localhost/createTask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          clientKey: rawKey,
+          task: {
+            type: "TurnstileTaskProxyless",
+            websiteURL: "https://example.com/",
+            websiteKey: "1x00000000000000000000AA",
+          },
+        }),
+      }),
+    )
+    expect(secondCreate.status).toBe(429)
+    expect(await secondCreate.json()).toMatchObject({ errorCode: "ERROR_RATE_LIMIT_EXCEEDED" })
+  })
 })

@@ -130,7 +130,7 @@ function defaultSettings(): SystemSettings {
     allowRegistration: true,
     requireApiKeyAuth: defaultRequireApiKeyAuth(),
     defaultUserQuota: 10_000,
-    defaultKeyRpm: 60,
+    defaultKeyRpm: 600,
     maxKeysPerUser: 10,
   }
 }
@@ -416,7 +416,7 @@ export class AuthStore {
       scopes_json TEXT NOT NULL DEFAULT '["solver","scrape","sessions"]',
       quota_limit INTEGER NOT NULL DEFAULT -1,
       quota_used INTEGER NOT NULL DEFAULT 0,
-      rate_limit_rpm INTEGER NOT NULL DEFAULT 60,
+      rate_limit_rpm INTEGER NOT NULL DEFAULT 600,
       allowed_ips_json TEXT NOT NULL DEFAULT '[]',
       expires_at INTEGER,
       last_used_at INTEGER,
@@ -1102,7 +1102,12 @@ export class AuthStore {
     }
   }
 
-  authorizeKey(rawKey: string, scope: ApiKeyScope, clientIp: string | null): AuthorizeKeyResult {
+  authorizeKey(
+    rawKey: string,
+    scope: ApiKeyScope,
+    clientIp: string | null,
+    options?: { skipRateLimit?: boolean },
+  ): AuthorizeKeyResult {
     const trimmed = rawKey.trim()
     if (!trimmed) {
       return {
@@ -1222,17 +1227,19 @@ export class AuthStore {
       }
     }
 
-    const rate = this.checkRateLimit(apiKey.id, apiKey.rateLimitRpm)
-    if (!rate.allowed) {
-      return {
-        ok: false,
-        status: 429,
-        errorCode: "ERROR_RATE_LIMIT_EXCEEDED",
-        message: "API key rate limit exceeded",
-        outcome: "rate_limited",
-        user,
-        apiKey,
-        retryAfter: rate.retryAfterSeconds,
+    if (!options?.skipRateLimit) {
+      const rate = this.checkRateLimit(apiKey.id, apiKey.rateLimitRpm)
+      if (!rate.allowed) {
+        return {
+          ok: false,
+          status: 429,
+          errorCode: "ERROR_RATE_LIMIT_EXCEEDED",
+          message: "API key rate limit exceeded",
+          outcome: "rate_limited",
+          user,
+          apiKey,
+          retryAfter: rate.retryAfterSeconds,
+        }
       }
     }
 
