@@ -4,6 +4,7 @@ import { RequestValidationError } from "@trawl/tiers"
 import type { Cookie, SolverDiagnostics } from "@trawl/types"
 import { Elysia } from "elysia"
 import { type AuthContext, type AuthStore, enforceApiKey, recordApiUsage } from "../auth"
+import { SOLVER_MAX_PENDING_TASKS, SOLVER_MAX_STORED_TASKS } from "../config"
 import { getDeps, getPool, publicEgress, validatePublicUrl } from "../deps"
 import { log, requestId, safeUrl } from "../logger"
 import { type MetricsStore, metrics } from "../metrics"
@@ -295,7 +296,11 @@ const localDeps = {
   networkProxy: (upstream?: string, observer?: ProxyObserver) => publicEgress.proxyFor(upstream, observer),
 }
 const runLocal: Runner = (input, signal) => solveLocalTurnstile(input, localDeps, signal)
-export const localSolverTasks = new LocalSolverTasks(runLocal)
+export const localSolverTasks = new LocalSolverTasks(
+  runLocal,
+  SOLVER_MAX_PENDING_TASKS,
+  Math.max(SOLVER_MAX_STORED_TASKS, SOLVER_MAX_PENDING_TASKS),
+)
 
 export function solverRoute(
   run: Runner = runLocal,

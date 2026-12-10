@@ -22,6 +22,23 @@ import { attemptTurnstileClick } from "../utils/challengeWait"
 // A site can ship an empty mount and the SDK for a prompt it only shows on demand. A real
 // widget renders its frame and response field within seconds; without them no token comes.
 const RENDER_GRACE_MS = 10_000
+// When the caller gives enough budget (>8s), allow Turnstile a brief settle window after
+// the iframe appears so non-interactive challenges can auto-pass without being interrupted
+// by an immediate blind coordinate click.
+const INITIAL_CLICK_DELAY_MS = 1_500
+const SHORT_BUDGET_THRESHOLD_MS = 8_000
+// Progressive click intervals prevent spam-clicking over slow residential proxies (which
+// triggers NS_BINDING_ABORTED loops), while keeping fast local/clean-IP retries responsive.
+const CLICK_INTERVALS_MS = [2_200, 3_000, 4_000, 5_000] as const
+// If the widget stays unverified after repeated clicks or reports a transient CF error,
+// call window.turnstile.reset() to break deadlocked verification loops.
+const STALL_RESET_AFTER_MS = 14_000
+const MIN_RESET_COOLDOWN_MS = 10_000
+const MIN_BUDGET_FOR_RESET_MS = 8_000
+const MAX_RESETS = 2
+// Fatal Turnstile configuration errors (invalid sitekey / unauthorized domain) cannot be
+// recovered by resetting the widget.
+const FATAL_CF_ERROR_PREFIXES = ["1101", "1102", "400020", "400070"]
 const TURNSTILE_FRAME = /challenges\.cloudflare\.com|cdn-cgi\/challenge-platform/
 
 function hasTurnstileFrame(page: Page): boolean {
@@ -32,7 +49,22 @@ function hasTurnstileFrame(page: Page): boolean {
   }
 }
 
-export type TurnstileEvent = "verified" | "rendered" | "clicked" | "not-rendered" | "timeout" | "cancelled"
+export type TurnstileEvent = "verified" | "rendered" | "clicked" | "reset" | "not-rendered" | "timeout" | "cancelled"
+
+interface TurnstileResetSignals {
+  errorCodes: string[]
+  expiredCount: number
+  timeoutCount: number
+}
+
+function hasRetryableSignal(current: TurnstileResetSignals, previous: TurnstileResetSignals): boolean {
+  if (current.expiredCount > previous.expiredCount || current.timeoutCount > previous.timeoutCount) return true
+  if (current.errorCodes.length > previous.errorCodes.length) {
+    const freshCodes = current.errorCodes.slice(previous.errorCodes.length)
+    return freshCodes.some((code) => !FATAL_CF_ERROR_PREFIXES.some((prefix) => code.startsWith(prefix)))
+  }
+  return false
+}
 
 export async function solveTurnstile(
   page: Page,
@@ -56,8 +88,15 @@ export async function solveTurnstile(
   const verification = await observeTurnstile(page)
   try {
     let lastClick = 0
+    let clicksSinceReset = 0
+    let resets = 0
+    let lastResetAt = 0
     const started = Date.now()
     let rendered = false
+    let renderedAt = 0
+    let seenSignals: TurnstileResetSignals = { errorCodes: [], expiredCount: 0, timeoutCount: 0 }
+    const allowInitialDelay = timeoutMs > SHORT_BUDGET_THRESHOLD_MS
+
     while (Date.now() < deadline && !signal.aborted) {
       if (await verification.evaluate((state) => state.verified()).catch(() => false)) {
         report("verified")
@@ -66,17 +105,54 @@ export async function solveTurnstile(
       if (!rendered) {
         rendered =
           hasTurnstileFrame(page) || (await verification.evaluate((state) => state.rendered()).catch(() => false))
-        if (rendered) report("rendered")
+        if (rendered) {
+          renderedAt = Date.now()
+          report("rendered")
+        }
         if (!rendered && Date.now() - started >= RENDER_GRACE_MS) {
           console.log("[turnstile] no widget rendered, giving up")
           report("not-rendered")
           return false
         }
       }
+
       const now = Date.now()
-      if (now - lastClick >= 2000 && deadline - now > 2000) {
+      // Check whether Cloudflare signaled a transient error/expiry/timeout or the widget
+      // stalled after repeated clicks; reset the widget if enough budget remains.
+      if (rendered && resets < MAX_RESETS && deadline - now > MIN_BUDGET_FOR_RESET_MS) {
+        const currentSignals = await verification
+          .evaluate((state) => (typeof state.signals === "function" ? state.signals() : null))
+          .catch(() => null)
+        const cfTriggered = currentSignals ? hasRetryableSignal(currentSignals, seenSignals) : false
+        if (currentSignals) seenSignals = currentSignals
+        const cycleStarted = lastResetAt || renderedAt || started
+        const stalled = clicksSinceReset >= 3 && now - cycleStarted >= STALL_RESET_AFTER_MS
+        const cooldownElapsed = lastResetAt === 0 || now - lastResetAt >= MIN_RESET_COOLDOWN_MS
+        if ((cfTriggered || stalled) && cooldownElapsed) {
+          const didReset = await verification
+            .evaluate((state) => (typeof state.reset === "function" ? state.reset() : false))
+            .catch(() => false)
+          if (didReset) {
+            resets++
+            lastResetAt = now
+            lastClick = now
+            clicksSinceReset = 0
+            console.log(`[turnstile] widget reset triggered (${cfTriggered ? "cf-callback" : "stalled"}, #${resets})`)
+            report("reset")
+            await sleep(Math.min(1_000, Math.max(0, deadline - Date.now())), signal)
+            continue
+          }
+        }
+      }
+
+      const waitAfterRender = allowInitialDelay && rendered && clicksSinceReset === 0 && lastClick === 0
+      const initialDelayReady = !waitAfterRender || now - renderedAt >= INITIAL_CLICK_DELAY_MS
+      const clickInterval =
+        CLICK_INTERVALS_MS[Math.min(Math.max(0, clicksSinceReset - 1), CLICK_INTERVALS_MS.length - 1)] ?? 5_000
+      if (initialDelayReady && (lastClick === 0 || now - lastClick >= clickInterval) && deadline - now > 2_000) {
         if (await attemptTurnstileClick(page, false).catch(() => false)) {
           lastClick = now
+          clicksSinceReset++
           report("clicked")
         }
       }
@@ -124,6 +200,32 @@ function observeTurnstile(page: Page) {
             (mount) => mount.childElementCount > 0,
           )
         )
+      },
+      signals(): TurnstileResetSignals {
+        const diag = (
+          window as unknown as {
+            __trawlTurnstileDiagnostics?: { errorCodes?: string[]; expiredCount?: number; timeoutCount?: number }
+          }
+        ).__trawlTurnstileDiagnostics
+        let datasetErrors: string[] = []
+        try {
+          datasetErrors = JSON.parse(document.documentElement.dataset.trawlCfErrors ?? "[]") as string[]
+        } catch {}
+        return {
+          errorCodes: [...new Set([...datasetErrors, ...(diag?.errorCodes ?? [])])],
+          expiredCount: Number(document.documentElement.dataset.trawlExpiredCount ?? diag?.expiredCount ?? 0),
+          timeoutCount: Number(document.documentElement.dataset.trawlTimeoutCount ?? diag?.timeoutCount ?? 0),
+        }
+      },
+      reset(): boolean {
+        const api = (window as unknown as { turnstile?: { reset?: () => void } }).turnstile
+        if (typeof api?.reset !== "function") return false
+        try {
+          api.reset()
+          return true
+        } catch {
+          return false
+        }
       },
       disconnect() {
         observer.disconnect()

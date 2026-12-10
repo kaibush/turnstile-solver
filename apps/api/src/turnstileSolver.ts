@@ -247,6 +247,8 @@ export async function solveLocalTurnstile(
             trace.details.reason = "sdk-load-failed"
             throw new LocalSolverError("ERROR_SDK_LOAD_FAILED", "The Turnstile SDK could not be loaded")
           }
+          trace.details.sdk ??= { loaded: true, errorCodes: [], expiredCount: 0, timeoutCount: 0 }
+          trace.details.sdk.loaded = true
         } finally {
           await state.dispose().catch(() => {})
         }

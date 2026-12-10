@@ -46,11 +46,15 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8191:8191"
-    shm_size: 1gb
+    shm_size: 2gb
     environment:
       PORT: 8191
       REDIS_URL: redis://redis:6379
-      BROWSER_POOL_SIZE: 1
+      BROWSER_POOL_SIZE: 4
+      BROWSER_VIRTUAL_DISPLAY: "true"
+      BROWSER_ACQUIRE_TIMEOUT_MS: 60000
+      BROWSER_RECYCLE_AFTER_CONTEXTS: 24
+      SOLVER_MAX_PENDING_TASKS: 32
       API_KEY_AUTH_ENABLED: "true"
       METRICS_DB_PATH: /data/metrics/trawl.sqlite
       CAPTCHA_SOLVER: none
@@ -179,7 +183,12 @@ curl -X POST http://127.0.0.1:8191/cf_clearance \
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `PORT` | `8191` | HTTP 服务监听端口 |
-| `BROWSER_POOL_SIZE` | `1` | 常驻浏览器实例数量 |
+| `BROWSER_POOL_SIZE` | `1` | 常驻浏览器实例数量（建议生产环境按内存配置 `4`~`6`，每个实例约 350–450MB） |
+| `BROWSER_VIRTUAL_DISPLAY` | `false` | 开启后通过内置 Xvfb 虚拟显示器运行浏览器并启用真实 WebGL，可显著提升 Turnstile 过验率 |
+| `BROWSER_ACQUIRE_TIMEOUT_MS` | `30000` | 获取空闲浏览器的最长等待毫秒数（并发突发场景建议设为 `60000`） |
+| `BROWSER_RECYCLE_AFTER_CONTEXTS` | `8` | 单浏览器创建多少次临时上下文后滚动替换（建议设为 `24` 降低切换抖动） |
+| `SOLVER_MAX_PENDING_TASKS` | `32` | 异步任务队列最大并发待处理数（`/turnstile`、`/createTask`） |
+| `SOLVER_MAX_STORED_TASKS` | `500` | 内存中保留的任务结果上限 |
 | `REDIS_URL` | — | Redis 地址（用于会话缓存） |
 | `API_KEY_AUTH_ENABLED` | `true` | 是否启用 API Key 鉴权中间件 |
 | `AUTH_REQUIRE_API_KEY` | `true` | 初始化数据库时的默认强制鉴权开关 |

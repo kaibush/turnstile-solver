@@ -83,6 +83,11 @@ if (BROWSER_LOCALE && BROWSER_LOCALE !== "auto" && !/^[a-z]{2,3}(-[A-Za-z0-9]{2,
 // How long acquire() will poll for a free browser before rejecting with PoolExhaustedError.
 // Tune lower for fast-fail feedback; tune higher to let a small pool absorb longer browser queues.
 export const ACQUIRE_TIMEOUT_MS = positiveInteger(process.env.BROWSER_ACQUIRE_TIMEOUT_MS, 30_000)
+// Bounds for asynchronous Turnstile solver tasks (/turnstile, /createTask).
+// Raising SOLVER_MAX_PENDING_TASKS lets callers burst concurrent requests into the pool queue
+// instead of failing immediately with ERROR_NO_SLOT_AVAILABLE.
+export const SOLVER_MAX_PENDING_TASKS = integerInRange(process.env.SOLVER_MAX_PENDING_TASKS, 32, 1, 512)
+export const SOLVER_MAX_STORED_TASKS = integerInRange(process.env.SOLVER_MAX_STORED_TASKS, 500, 16, 10_000)
 export const REDIS_SESSION_TTL_SECONDS = positiveInteger(process.env.REDIS_SESSION_TTL_SECONDS, 3_600)
 export const BROWSER_SESSION_MAX_ENTRIES = positiveInteger(process.env.BROWSER_SESSION_MAX_ENTRIES, 4)
 export const BROWSER_SESSION_TTL_SECONDS = positiveInteger(process.env.BROWSER_SESSION_TTL_SECONDS, 3_600)
