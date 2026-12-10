@@ -28,27 +28,27 @@ const VARIANT_STYLES: Record<
 > = {
   success: {
     icon: CheckCircle2,
-    iconClass: "text-[#17181A] dark:text-[#F3F2EE]",
-    barClass: "bg-[#17181A] dark:bg-[#F3F2EE]",
-    borderClass: "border-[#17181A]/12 dark:border-white/12",
+    iconClass: "text-[#4D4D4A] dark:text-[#D9D8D3]",
+    barClass: "bg-[#4D4D4A] dark:bg-[#D9D8D3]",
+    borderClass: "border-[#4D4D4A]/14 dark:border-white/12",
   },
   error: {
     icon: XCircle,
-    iconClass: "text-[#B83B3B] dark:text-[#F09292]",
-    barClass: "bg-[#B83B3B] dark:bg-[#F09292]",
-    borderClass: "border-[#F2D0D0] dark:border-[#5A2D30]",
+    iconClass: "text-[#A65050] dark:text-[#E5A0A0]",
+    barClass: "bg-[#A65050] dark:bg-[#E5A0A0]",
+    borderClass: "border-[#E8CACA] dark:border-[#5E4347]",
   },
   warning: {
     icon: AlertTriangle,
-    iconClass: "text-[#6E675C] dark:text-[#C5BEB2]",
-    barClass: "bg-[#7A7265] dark:bg-[#A89F91]",
-    borderClass: "border-[#DCD6CA] dark:border-[#3E3B34]",
+    iconClass: "text-[#615B51] dark:text-[#C7C0B4]",
+    barClass: "bg-[#7D7568] dark:bg-[#B4AA9A]",
+    borderClass: "border-[#D8D3C7] dark:border-[#4F4B43]",
   },
   info: {
     icon: Info,
-    iconClass: "text-[#52524E] dark:text-[#A8A7A1]",
-    barClass: "bg-[#73726D] dark:bg-[#A8A7A1]",
-    borderClass: "border-[#17181A]/10 dark:border-white/10",
+    iconClass: "text-[#62625D] dark:text-[#B4B3AD]",
+    barClass: "bg-[#8B8A84] dark:bg-[#B4B3AD]",
+    borderClass: "border-[#4D4D4A]/[0.11] dark:border-white/10",
   },
 }
 
@@ -94,16 +94,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={item.id}
-              className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-xl border bg-white/95 p-3.5 shadow-[0_0_0_1px_rgba(23,24,26,0.05),0_12px_28px_-8px_rgba(23,24,26,0.14)] backdrop-blur-xl dark:bg-[#1D1F23]/95 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_16px_36px_-10px_rgba(0,0,0,0.55)] ${style.borderClass}`}
+              className={`animate-toast-in pointer-events-auto relative overflow-hidden rounded-xl border bg-white/95 p-3.5 shadow-[0_0_0_1px_rgba(77,77,74,0.06),0_12px_28px_-8px_rgba(77,77,74,0.14)] backdrop-blur-xl dark:bg-[#303135]/95 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.09),0_16px_36px_-10px_rgba(24,25,28,0.45)] ${style.borderClass}`}
             >
               <div className="flex items-start gap-3">
                 <Icon className={`mt-0.5 h-4.5 w-4.5 shrink-0 ${style.iconClass}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold tracking-[-0.01em] text-[#17181A] dark:text-[#F3F2EE]">
+                  <p className="text-sm font-semibold tracking-[-0.01em] text-[#333330] dark:text-[#ECEBE7]">
                     {item.title}
                   </p>
                   {item.description && (
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#73726D] dark:text-[#A8A7A1]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#62625D] dark:text-[#B4B3AD]">
                       {item.description}
                     </p>
                   )}
@@ -111,7 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(item.id)}
-                  className="rounded-lg p-1 text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
+                  className="rounded-lg p-1 text-[#8B8A84] transition-colors hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
                   aria-label="Close"
                 >
                   <X className="h-3.5 w-3.5" />

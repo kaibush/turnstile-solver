@@ -37,10 +37,10 @@ const PROTECTED_ENDPOINTS = [
 ]
 
 const STRENGTH_STEP_CLASSES = [
-  "bg-[#D6D5D0] dark:bg-[#4A4C54]",
-  "bg-[#A3A29C] dark:bg-[#7E7D77]",
-  "bg-[#686762] dark:bg-[#B5B4AE]",
-  "bg-[#17181A] dark:bg-[#F3F2EE]",
+  "bg-[#D4D4CF] dark:bg-[#494A50]",
+  "bg-[#A9A9A2] dark:bg-[#7A7A75]",
+  "bg-[#7A7A74] dark:bg-[#ABA9A3]",
+  "bg-[#4D4D4A] dark:bg-[#D9D8D3]",
 ] as const
 
 function passwordStrength(pwd: string): { score: number; labelZh: string; labelEn: string } {
@@ -212,10 +212,10 @@ export function SettingsPage() {
       {/* Header & Sliding Segmented Tabs */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#17181A] dark:text-[#F3F2EE]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#333330] dark:text-[#ECEBE7]">
             {t("个人设置与系统配置", "Settings & Gateway Config")}
           </h1>
-          <p className="mt-1 text-sm text-[#52524E] dark:text-[#A8A7A1]">
+          <p className="mt-1 text-sm text-[#62625D] dark:text-[#B4B3AD]">
             {t(
               "维护您的账户资料、修改登录密码，管理员可在此实时开关 API Key 网关防护与全局配额策略。",
               "Manage your account profile, security credentials, and (for admins) global API gateway protection rules.",
@@ -223,14 +223,14 @@ export function SettingsPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
+        <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
           <button
             type="button"
             onClick={() => setActiveTab("profile")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === "profile"
-                ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
             }`}
           >
             <User className="h-3.5 w-3.5" />
@@ -242,13 +242,13 @@ export function SettingsPage() {
               onClick={() => setActiveTab("system")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeTab === "system"
-                  ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                  : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                  ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                  : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
               }`}
             >
               <Settings className="h-3.5 w-3.5" />
               {t("网关系统配置", "Gateway Settings")}
-              {isSystemDirty && <span className="h-1.5 w-1.5 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />}
+              {isSystemDirty && <span className="h-1.5 w-1.5 rounded-full bg-[#4D4D4A] dark:bg-[#D9D8D3]" />}
             </button>
           )}
         </div>
@@ -263,23 +263,23 @@ export function SettingsPage() {
             <SpotlightCard className="p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#17181A] text-base font-bold text-[#F3F2EE] dark:bg-[#F3F2EE] dark:text-[#17181A]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4D4D4A] text-base font-bold text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]">
                     {(user.displayName || user.username).slice(0, 2).toUpperCase()}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-base font-semibold text-[#17181A] dark:text-[#F3F2EE]">{user.displayName}</h2>
+                      <h2 className="text-base font-semibold text-[#333330] dark:text-[#ECEBE7]">{user.displayName}</h2>
                       <span
                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                           user.role === "admin"
-                            ? "border-[#17181A] bg-[#17181A] text-white dark:border-[#F3F2EE] dark:bg-[#F3F2EE] dark:text-[#17181A]"
-                            : "border-[#17181A]/[0.1] bg-[#F3F3F0] text-[#52524E] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1]"
+                            ? "border-[#4D4D4A] bg-[#4D4D4A] text-white dark:border-[#D9D8D3] dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
+                            : "border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]"
                         }`}
                       >
                         {user.role === "admin" ? t("超级管理员", "Admin") : t("普通用户", "User")}
                       </span>
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-[#73726D] dark:text-[#7E7D77]">
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-[#8B8A84] dark:text-[#8E8D87]">
                       <span className="font-mono">@{user.username}</span>
                       <span>·</span>
                       <span>
@@ -289,14 +289,14 @@ export function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#17181A]/[0.09] bg-[#F7F7F5] px-3.5 py-2 text-right dark:border-white/[0.09] dark:bg-[#181A1E]">
-                  <div className="text-[11px] text-[#73726D] dark:text-[#7E7D77]">
+                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] px-3.5 py-2 text-right dark:border-white/[0.10] dark:bg-[#2B2C30]">
+                  <div className="text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
                     {t("账户调用额度", "Account Quota")}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold text-[#17181A] tabular-nums dark:text-[#F3F2EE]">
+                  <div className="mt-0.5 font-mono text-sm font-semibold text-[#333330] tabular-nums dark:text-[#ECEBE7]">
                     {formatNumber(user.quotaUsed)} /{" "}
                     {user.quotaLimit < 0 ? (
-                      <span className="text-[#52524E] dark:text-[#A8A7A1]">{t("无限制", "Unlimited")}</span>
+                      <span className="text-[#62625D] dark:text-[#B4B3AD]">{t("无限制", "Unlimited")}</span>
                     ) : (
                       formatQuota(user.quotaLimit, lang)
                     )}
@@ -306,14 +306,14 @@ export function SettingsPage() {
 
               {user.quotaLimit >= 0 && (
                 <div className="mt-4 space-y-1.5">
-                  <div className="flex justify-between text-xs text-[#52524E] dark:text-[#A8A7A1]">
+                  <div className="flex justify-between text-xs text-[#62625D] dark:text-[#B4B3AD]">
                     <span>{t("额度使用进度", "Quota Utilization")}</span>
                     <span className="font-mono tabular-nums">{quotaPct}%</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#17181A]/[0.08] dark:bg-white/[0.08]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#4D4D4A]/[0.10] dark:bg-white/[0.10]">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        quotaPct >= 95 ? "bg-[#B83B3B]" : "bg-[#17181A] dark:bg-[#F3F2EE]"
+                        quotaPct >= 95 ? "bg-[#A65050] dark:bg-[#E5A0A0]" : "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
                       }`}
                       style={{ width: `${quotaPct}%` }}
                     />
@@ -325,11 +325,11 @@ export function SettingsPage() {
             {/* Profile Edit Form */}
             <form
               onSubmit={handleSaveProfile}
-              className="space-y-4 rounded-2xl border border-[#17181A]/[0.09] bg-white p-5 dark:border-white/[0.09] dark:bg-[#1D1F23]"
+              className="space-y-4 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-5 dark:border-white/[0.10] dark:bg-[#303135]"
             >
-              <div className="flex items-center gap-2 border-b border-[#17181A]/[0.08] pb-3 dark:border-white/[0.08]">
-                <User className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
-                <h3 className="text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+              <div className="flex items-center gap-2 border-b border-[#4D4D4A]/[0.09] pb-3 dark:border-white/[0.08]">
+                <User className="h-4 w-4 text-[#333330] dark:text-[#ECEBE7]" />
+                <h3 className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {t("基本资料", "Profile Information")}
                 </h3>
               </div>
@@ -338,7 +338,7 @@ export function SettingsPage() {
                 <div>
                   <label
                     htmlFor="sp-username"
-                    className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                    className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                   >
                     {t("登录用户名（不可修改）", "Username (Read-only)")}
                   </label>
@@ -347,13 +347,13 @@ export function SettingsPage() {
                     type="text"
                     disabled
                     value={user.username}
-                    className="w-full cursor-not-allowed rounded-xl border border-[#17181A]/[0.09] bg-[#F3F3F0] px-3.5 py-2 font-mono text-sm text-[#73726D] dark:border-white/[0.09] dark:bg-[#25272C] dark:text-[#7E7D77]"
+                    className="w-full cursor-not-allowed rounded-xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] px-3.5 py-2 font-mono text-sm text-[#8B8A84] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#8E8D87]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="sp-display"
-                    className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                    className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                   >
                     {t("显示名称", "Display Name")}
                   </label>
@@ -363,7 +363,7 @@ export function SettingsPage() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder={user.username}
-                    className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                    className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                   />
                 </div>
               </div>
@@ -371,7 +371,7 @@ export function SettingsPage() {
               <div>
                 <label
                   htmlFor="sp-email"
-                  className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                  className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                 >
                   {t("联系邮箱", "Email Address")}
                 </label>
@@ -381,7 +381,7 @@ export function SettingsPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               </div>
 
@@ -389,7 +389,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#17181A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2D2F34] active:scale-[0.98] disabled:opacity-60 dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] disabled:opacity-60 dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
                 >
                   {savingProfile ? (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -406,19 +406,19 @@ export function SettingsPage() {
           <div className="lg:col-span-5">
             <form
               onSubmit={handleChangePassword}
-              className="space-y-4 rounded-2xl border border-[#17181A]/[0.09] bg-white p-5 dark:border-white/[0.09] dark:bg-[#1D1F23]"
+              className="space-y-4 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-5 dark:border-white/[0.10] dark:bg-[#303135]"
             >
-              <div className="flex items-center justify-between border-b border-[#17181A]/[0.08] pb-3 dark:border-white/[0.08]">
+              <div className="flex items-center justify-between border-b border-[#4D4D4A]/[0.09] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
-                  <h3 className="text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                  <Lock className="h-4 w-4 text-[#333330] dark:text-[#ECEBE7]" />
+                  <h3 className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                     {t("修改登录密码", "Change Password")}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowPwd((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs text-[#73726D] transition hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                  className="inline-flex items-center gap-1 text-xs text-[#8B8A84] transition hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
                 >
                   {showPwd ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                   {showPwd ? t("隐藏", "Hide") : t("显示", "Show")}
@@ -428,7 +428,7 @@ export function SettingsPage() {
               <div>
                 <label
                   htmlFor="sp-cur-pwd"
-                  className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                  className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                 >
                   {t("当前密码", "Current Password")}
                 </label>
@@ -439,14 +439,14 @@ export function SettingsPage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="sp-new-pwd"
-                  className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                  className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                 >
                   {t("新密码", "New Password")}
                 </label>
@@ -458,9 +458,9 @@ export function SettingsPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder={t("至少 6 位字符", "At least 6 characters")}
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
-                {/* 4-bar monochrome step progression strength indicator */}
+                {/* 4-bar silver-pewter step progression strength indicator */}
                 {newPassword && (
                   <div className="mt-2 space-y-1">
                     <div className="grid grid-cols-4 gap-1">
@@ -470,14 +470,14 @@ export function SettingsPage() {
                           className={`h-1.5 rounded-full transition-colors ${
                             lvl <= strength.score
                               ? STRENGTH_STEP_CLASSES[lvl - 1]
-                              : "bg-[#17181A]/[0.08] dark:bg-white/[0.08]"
+                              : "bg-[#4D4D4A]/[0.10] dark:bg-white/[0.10]"
                           }`}
                         />
                       ))}
                     </div>
-                    <div className="flex justify-between text-[11px] text-[#73726D] dark:text-[#7E7D77]">
+                    <div className="flex justify-between text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
                       <span>{t("密码强度", "Strength")}</span>
-                      <span className="font-medium text-[#17181A] dark:text-[#F3F2EE]">
+                      <span className="font-medium text-[#333330] dark:text-[#ECEBE7]">
                         {t(strength.labelZh, strength.labelEn)}
                       </span>
                     </div>
@@ -488,7 +488,7 @@ export function SettingsPage() {
               <div>
                 <label
                   htmlFor="sp-cfm-pwd"
-                  className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                  className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                 >
                   {t("确认新密码", "Confirm New Password")}
                 </label>
@@ -499,10 +499,10 @@ export function SettingsPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
                 {confirmPassword && confirmPassword !== newPassword && (
-                  <p className="mt-1 text-xs text-[#B83B3B] dark:text-[#F09292]">
+                  <p className="mt-1 text-xs text-[#A65050] dark:text-[#E5A0A0]">
                     {t("两次输入的密码不一致", "Passwords do not match")}
                   </p>
                 )}
@@ -512,7 +512,7 @@ export function SettingsPage() {
                 <button
                   type="submit"
                   disabled={savingPassword}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#17181A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2D2F34] active:scale-[0.98] disabled:opacity-60 dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] disabled:opacity-60 dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
                 >
                   {savingPassword ? (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -535,18 +535,18 @@ export function SettingsPage() {
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="h-36 animate-pulse rounded-2xl border border-[#17181A]/[0.09] bg-white dark:border-white/[0.09] dark:bg-[#1D1F23]"
+                  className="h-36 animate-pulse rounded-2xl border border-[#4D4D4A]/[0.11] bg-white dark:border-white/[0.10] dark:bg-[#303135]"
                 />
               ))}
             </div>
           ) : (
             <>
-              {/* Security Shield Architectural Banner Card */}
+              {/* Security Shield Brushed Silver-Mist Architectural Panel */}
               <div
                 className={`overflow-hidden rounded-2xl border p-5 transition-all ${
                   systemForm.requireApiKeyAuth
-                    ? "border-[#17181A] bg-[#1A1B1F] text-[#F3F2EE] dark:border-white/[0.14] dark:bg-[#15161A]"
-                    : "border-[#DCD6CA] bg-[#EFECE6]/75 text-[#17181A] dark:border-[#3E3B34] dark:bg-[#262420] dark:text-[#F3F2EE]"
+                    ? "border-[#4D4D4A]/20 bg-[#EBEBE7] text-[#333330] dark:border-white/14 dark:bg-[#36373C] dark:text-[#ECEBE7]"
+                    : "border-[#D8D3C7] bg-[#F4F2EC] text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]"
                 }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -554,8 +554,8 @@ export function SettingsPage() {
                     <div
                       className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                         systemForm.requireApiKeyAuth
-                          ? "bg-[#F3F2EE] text-[#17181A]"
-                          : "border border-[#DCD6CA] bg-white text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#1D1F23] dark:text-[#C5BEB2]"
+                          ? "bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
+                          : "border border-[#D8D3C7] bg-white text-[#5B554C] dark:border-[#4A4740] dark:bg-[#2B2C30] dark:text-[#C7C1B5]"
                       }`}
                     >
                       {systemForm.requireApiKeyAuth ? (
@@ -566,23 +566,21 @@ export function SettingsPage() {
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2
-                          className={`text-base font-semibold ${
-                            systemForm.requireApiKeyAuth ? "text-[#F3F2EE]" : "text-[#17181A] dark:text-[#F3F2EE]"
-                          }`}
-                        >
+                        <h2 className="text-base font-semibold text-[#333330] dark:text-[#ECEBE7]">
                           {t("强制 API Key 网关鉴权", "Enforce API Key Authentication")}
                         </h2>
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                             systemForm.requireApiKeyAuth
-                              ? "border-white/20 bg-white/10 text-[#F3F2EE]"
-                              : "border-[#DCD6CA] bg-white/80 text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#1D1F23] dark:text-[#C5BEB2]"
+                              ? "border-[#4D4D4A]/18 bg-white/80 text-[#333330] dark:border-white/14 dark:bg-[#2B2C30] dark:text-[#ECEBE7]"
+                              : "border-[#D8D3C7] bg-white/80 text-[#5B554C] dark:border-[#4A4740] dark:bg-[#2B2C30] dark:text-[#C7C1B5]"
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              systemForm.requireApiKeyAuth ? "bg-[#F3F2EE]" : "bg-[#8C8476]"
+                              systemForm.requireApiKeyAuth
+                                ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
+                                : "bg-[#8F877B] dark:bg-[#B2AAA0]"
                             }`}
                           />
                           {systemForm.requireApiKeyAuth
@@ -592,7 +590,9 @@ export function SettingsPage() {
                       </div>
                       <p
                         className={`mt-1.5 max-w-2xl text-xs leading-relaxed ${
-                          systemForm.requireApiKeyAuth ? "text-[#C8C6BE]" : "text-[#5C564C] dark:text-[#C5BEB2]"
+                          systemForm.requireApiKeyAuth
+                            ? "text-[#62625D] dark:text-[#B4B3AD]"
+                            : "text-[#5B554C] dark:text-[#C7C1B5]"
                         }`}
                       >
                         {systemForm.requireApiKeyAuth
@@ -607,11 +607,7 @@ export function SettingsPage() {
                       </p>
 
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`text-[11px] font-medium ${
-                            systemForm.requireApiKeyAuth ? "text-[#9E9C94]" : "text-[#73726D] dark:text-[#A8A7A1]"
-                          }`}
-                        >
+                        <span className="text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
                           {t("受保护路由：", "Protected routes:")}
                         </span>
                         {PROTECTED_ENDPOINTS.map((ep) => (
@@ -619,8 +615,8 @@ export function SettingsPage() {
                             key={ep}
                             className={`rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] ${
                               systemForm.requireApiKeyAuth
-                                ? "border-white/[0.12] bg-white/[0.06] text-[#ECEBE6]"
-                                : "border-[#DCD6CA] bg-white/80 text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#181A1E] dark:text-[#C5BEB2]"
+                                ? "border-[#4D4D4A]/[0.13] bg-white/75 text-[#333330] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7]"
+                                : "border-[#D8D3C7] bg-white/80 text-[#5B554C] dark:border-[#4A4740] dark:bg-[#2B2C30] dark:text-[#C7C1B5]"
                             }`}
                           >
                             {ep}
@@ -640,15 +636,15 @@ export function SettingsPage() {
                     }
                     className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 ${
                       systemForm.requireApiKeyAuth
-                        ? "bg-[#F3F2EE] focus:ring-white/25"
-                        : "bg-[#C8C3B8] focus:ring-[#17181A]/20 dark:bg-[#3A3C44]"
+                        ? "bg-[#4D4D4A] focus:ring-[#4D4D4A]/20 dark:bg-[#D9D8D3] dark:focus:ring-white/25"
+                        : "bg-[#D4D4CF] focus:ring-[#4D4D4A]/20 dark:bg-[#494A50]"
                     }`}
                   >
                     <span
                       className={`inline-block h-6 w-6 transform rounded-full shadow-md transition-transform ${
                         systemForm.requireApiKeyAuth
-                          ? "translate-x-7 bg-[#17181A]"
-                          : "translate-x-1 bg-white dark:bg-[#F3F2EE]"
+                          ? "translate-x-7 bg-white dark:bg-[#2D2D2A]"
+                          : "translate-x-1 bg-white dark:bg-[#ECEBE7]"
                       }`}
                     />
                   </button>
@@ -658,21 +654,21 @@ export function SettingsPage() {
               {/* 2-Column Settings Cards */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Registration & Quotas Card */}
-                <div className="space-y-5 rounded-2xl border border-[#17181A]/[0.09] bg-white p-5 dark:border-white/[0.09] dark:bg-[#1D1F23]">
-                  <div className="flex items-center gap-2 border-b border-[#17181A]/[0.08] pb-3 dark:border-white/[0.08]">
-                    <Users className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
-                    <h3 className="text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="space-y-5 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-5 dark:border-white/[0.10] dark:bg-[#303135]">
+                  <div className="flex items-center gap-2 border-b border-[#4D4D4A]/[0.09] pb-3 dark:border-white/[0.08]">
+                    <Users className="h-4 w-4 text-[#333330] dark:text-[#ECEBE7]" />
+                    <h3 className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                       {t("注册策略与默认配额", "Registration & Default Quotas")}
                     </h3>
                   </div>
 
                   {/* Allow Registration Toggle */}
-                  <div className="flex items-center justify-between gap-4 rounded-xl border border-[#17181A]/[0.09] bg-[#F7F7F5] p-3.5 dark:border-white/[0.09] dark:bg-[#181A1E]">
+                  <div className="flex items-center justify-between gap-4 rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] p-3.5 dark:border-white/[0.10] dark:bg-[#2B2C30]">
                     <div>
-                      <div className="text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                      <div className="text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
                         {t("开放新用户自助注册", "Allow Self-Service Registration")}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-[#73726D] dark:text-[#7E7D77]">
+                      <div className="mt-0.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
                         {t(
                           "关闭后仅超级管理员可在「用户管理」中手动创建新账号。",
                           "When disabled, only admins can create new accounts in Users.",
@@ -688,15 +684,15 @@ export function SettingsPage() {
                       }
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
                         systemForm.allowRegistration
-                          ? "bg-[#17181A] dark:bg-[#F3F2EE]"
-                          : "bg-[#D8D7D2] dark:bg-[#3A3C44]"
+                          ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
+                          : "bg-[#D4D4CF] dark:bg-[#494A50]"
                       }`}
                     >
                       <span
                         className={`inline-block h-4 w-4 transform rounded-full shadow-xs transition-transform ${
                           systemForm.allowRegistration
-                            ? "translate-x-6 bg-white dark:bg-[#17181A]"
-                            : "translate-x-1 bg-white dark:bg-[#F3F2EE]"
+                            ? "translate-x-6 bg-white dark:bg-[#2D2D2A]"
+                            : "translate-x-1 bg-white dark:bg-[#ECEBE7]"
                         }`}
                       />
                     </button>
@@ -706,7 +702,7 @@ export function SettingsPage() {
                   <div>
                     <label
                       htmlFor="sys-default-quota"
-                      className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                      className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                     >
                       {t("新用户默认调用额度 (-1 为无限制)", "Default New User Quota (-1 = Unlimited)")}
                     </label>
@@ -718,8 +714,8 @@ export function SettingsPage() {
                           onClick={() => setSystemForm((prev) => (prev ? { ...prev, defaultUserQuota: v } : prev))}
                           className={`rounded-lg border px-2 py-0.5 font-mono text-[11px] font-medium transition ${
                             systemForm.defaultUserQuota === v
-                              ? "border-[#17181A] bg-[#17181A]/[0.05] text-[#17181A] dark:border-[#F3F2EE] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
-                              : "border-[#17181A]/[0.1] bg-white text-[#52524E] hover:bg-[#F7F7F5] dark:border-white/[0.1] dark:bg-[#181A1E] dark:text-[#A8A7A1] dark:hover:bg-[#25272C]"
+                              ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
+                              : "border-[#4D4D4A]/[0.11] bg-white text-[#62625D] hover:bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
                           }`}
                         >
                           {v === -1 ? t("无限 (-1)", "Unlimited (-1)") : formatNumber(v)}
@@ -734,7 +730,7 @@ export function SettingsPage() {
                       onChange={(e) =>
                         setSystemForm((prev) => (prev ? { ...prev, defaultUserQuota: Number(e.target.value) } : prev))
                       }
-                      className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 font-mono text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                      className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 font-mono text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
 
@@ -743,7 +739,7 @@ export function SettingsPage() {
                     <div>
                       <label
                         htmlFor="sys-default-rpm"
-                        className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                        className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                       >
                         {t("默认单密钥限流 (RPM)", "Default Key Rate Limit (RPM)")}
                       </label>
@@ -755,13 +751,13 @@ export function SettingsPage() {
                         onChange={(e) =>
                           setSystemForm((prev) => (prev ? { ...prev, defaultKeyRpm: Number(e.target.value) } : prev))
                         }
-                        className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 font-mono text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                        className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 font-mono text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="sys-max-keys"
-                        className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                        className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                       >
                         {t("单用户最大密钥数", "Max Keys Per User")}
                       </label>
@@ -774,17 +770,17 @@ export function SettingsPage() {
                         onChange={(e) =>
                           setSystemForm((prev) => (prev ? { ...prev, maxKeysPerUser: Number(e.target.value) } : prev))
                         }
-                        className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 font-mono text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                        className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 font-mono text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Branding & Announcement Card */}
-                <div className="space-y-5 rounded-2xl border border-[#17181A]/[0.09] bg-white p-5 dark:border-white/[0.09] dark:bg-[#1D1F23]">
-                  <div className="flex items-center gap-2 border-b border-[#17181A]/[0.08] pb-3 dark:border-white/[0.08]">
-                    <Sparkles className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
-                    <h3 className="text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="space-y-5 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-5 dark:border-white/[0.10] dark:bg-[#303135]">
+                  <div className="flex items-center gap-2 border-b border-[#4D4D4A]/[0.09] pb-3 dark:border-white/[0.08]">
+                    <Sparkles className="h-4 w-4 text-[#333330] dark:text-[#ECEBE7]" />
+                    <h3 className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                       {t("品牌名称与站点公告", "Branding & Announcement")}
                     </h3>
                   </div>
@@ -792,7 +788,7 @@ export function SettingsPage() {
                   <div>
                     <label
                       htmlFor="sys-site-name"
-                      className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                      className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                     >
                       {t("控制台站点名称", "Console Site Name")}
                     </label>
@@ -802,14 +798,14 @@ export function SettingsPage() {
                       value={systemForm.siteName}
                       onChange={(e) => setSystemForm((prev) => (prev ? { ...prev, siteName: e.target.value } : prev))}
                       placeholder="Trawl API Gateway"
-                      className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                      className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="sys-announcement"
-                      className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                      className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                     >
                       {t("顶部全局公告栏（留空则隐藏）", "Global Announcement Banner (Empty to hide)")}
                     </label>
@@ -824,17 +820,17 @@ export function SettingsPage() {
                         "例如：欢迎使用 Trawl 解码网关，支持 Turnstile 与 Cloudflare Clearance，请妥善保管您的 API Key。",
                         "e.g., Welcome to Trawl Solver Gateway. Please keep your API keys confidential.",
                       )}
-                      className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2 text-sm text-[#17181A] outline-none transition placeholder:text-[#73726D]/70 focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:placeholder:text-[#7E7D77]/70 dark:focus:border-white/35 dark:focus:ring-white/10"
+                      className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 text-sm text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:placeholder:text-[#8E8D87]/75 dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
 
                   {/* Live Announcement Preview */}
                   {systemForm.announcement.trim() && (
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]">
+                      <div className="text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
                         {t("公告条实时预览", "Live Banner Preview")}
                       </div>
-                      <div className="flex items-center gap-2 rounded-xl border border-[#DCD6CA] bg-[#EFECE6] px-3.5 py-2 text-xs text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#2A2824] dark:text-[#C5BEB2]">
+                      <div className="flex items-center gap-2 rounded-xl border border-[#D8D3C7] bg-[#F4F2EC] px-3.5 py-2 text-xs text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]">
                         <Megaphone className="h-3.5 w-3.5 shrink-0" />
                         <span className="line-clamp-2">{systemForm.announcement}</span>
                       </div>
@@ -845,16 +841,16 @@ export function SettingsPage() {
 
               {/* Sticky Floating Save Changes Bar */}
               {isSystemDirty && (
-                <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#17181A]/20 bg-white/95 px-5 py-3.5 shadow-[0_8px_30px_rgba(23,24,26,0.12)] backdrop-blur-md dark:border-white/20 dark:bg-[#1D1F23]/95">
-                  <div className="flex items-center gap-2.5 text-xs font-medium text-[#17181A] dark:text-[#F3F2EE]">
-                    <span className="flex h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
+                <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#4D4D4A]/20 bg-white/95 px-5 py-3.5 shadow-[0_8px_30px_rgba(77,77,74,0.12)] backdrop-blur-md dark:border-white/15 dark:bg-[#303135]/95">
+                  <div className="flex items-center gap-2.5 text-xs font-medium text-[#333330] dark:text-[#ECEBE7]">
+                    <span className="flex h-2 w-2 rounded-full bg-[#4D4D4A] dark:bg-[#D9D8D3]" />
                     {t("检测到未保存的网关配置更改", "You have unsaved gateway configuration changes")}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => initialSystem && setSystemForm(initialSystem)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-1.5 text-xs font-medium text-[#52524E] transition hover:bg-[#F7F7F5] hover:text-[#17181A] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#A8A7A1] dark:hover:text-[#F3F2EE]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-1.5 text-xs font-medium text-[#62625D] transition hover:bg-[#F5F5F3] hover:text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#B4B3AD] dark:hover:text-[#ECEBE7]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       {t("还原", "Reset")}
@@ -863,7 +859,7 @@ export function SettingsPage() {
                       type="button"
                       disabled={savingSystem}
                       onClick={() => void handleSaveSystem()}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#17181A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#2D2F34] active:scale-[0.98] disabled:opacity-60 dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] disabled:opacity-60 dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
                     >
                       {savingSystem ? (
                         <RefreshCw className="h-3.5 w-3.5 animate-spin" />

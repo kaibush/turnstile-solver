@@ -8,28 +8,30 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317181A'/%3E%3Cpath d='M18 21h28M32 21v23M22.5 35.5L32 44l9.5-8.5' stroke='%23F7F7F5' stroke-width='4.75' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%234D4D4A'/%3E%3Cpath d='M18 21h28M32 21v23M22.5 35.5L32 44l9.5-8.5' stroke='%23F5F5F3' stroke-width='4.75' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
     />
     <style>
-      html {
-        background-color: #f7f7f5;
-      }
-      html.dark {
-        background-color: #151619;
-      }
+    html {
+      background-color: #f5f5f3;
+    }
+    html.dark {
+      background-color: #26272a;
+    }
     </style>
     <script>
-      ;(() => {
-        try {
-          const saved = localStorage.getItem("trawl_console_theme")
-          const theme = saved === "dark" || saved === "light" ? saved : "light"
-          document.documentElement.classList.toggle("dark", theme === "dark")
-          document.documentElement.dataset.theme = theme
-        } catch {}
-      })()
+    ;(() => {
+      try {
+        const saved = localStorage.getItem("trawl_console_theme")
+        const theme = saved === "dark" || saved === "light" ? saved : "light"
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        document.documentElement.dataset.theme = theme
+      } catch {}
+    })()
     </script>
   </head>
-  <body class="bg-[#F7F7F5] text-[#17181A] antialiased selection:bg-[#17181A] selection:text-white dark:bg-[#151619] dark:text-[#F3F2EE] dark:selection:bg-[#F3F2EE] dark:selection:text-[#17181A]">
+  <body
+    class="bg-[#F5F5F3] text-[#333330] antialiased selection:bg-[#4D4D4A] selection:text-white dark:bg-[#26272A] dark:text-[#ECEBE7] dark:selection:bg-[#D9D8D3] dark:selection:text-[#2D2D2A]"
+  >
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

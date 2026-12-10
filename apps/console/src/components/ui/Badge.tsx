@@ -10,21 +10,21 @@ interface BadgeProps {
 }
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: "bg-[#F1F1EE] text-[#52524E] ring-[#17181A]/10 dark:bg-[#25272C] dark:text-[#B5B4AE] dark:ring-white/10",
-  indigo: "bg-[#17181A] text-white ring-[#17181A] dark:bg-[#F3F2EE] dark:text-[#17181A] dark:ring-[#F3F2EE]",
-  emerald: "bg-white text-[#17181A] ring-[#17181A]/18 dark:bg-[#25272C] dark:text-[#F3F2EE] dark:ring-white/18",
-  amber: "bg-[#EFECE6] text-[#5C564C] ring-[#DCD6CA] dark:bg-[#2A2824] dark:text-[#C5BEB2] dark:ring-[#3E3B34]",
-  rose: "bg-[#FDF2F2] text-[#B83B3B] ring-[#F2D0D0] dark:bg-[#2F1D1E] dark:text-[#F09292] dark:ring-[#5A2D30]",
-  sky: "bg-[#F1F1EE] text-[#52524E] ring-[#17181A]/10 dark:bg-[#25272C] dark:text-[#B5B4AE] dark:ring-white/10",
+  neutral: "bg-[#ECECE9] text-[#5E5E59] ring-[#4D4D4A]/[0.11] dark:bg-[#393A3F] dark:text-[#C5C4BE] dark:ring-white/10",
+  indigo: "bg-[#4D4D4A] text-white ring-[#4D4D4A] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:ring-[#D9D8D3]",
+  emerald: "bg-white text-[#333330] ring-[#4D4D4A]/20 dark:bg-[#393A3F] dark:text-[#ECEBE7] dark:ring-white/18",
+  amber: "bg-[#EAE7E0] text-[#615B51] ring-[#D8D3C7] dark:bg-[#3A3833] dark:text-[#C7C0B4] dark:ring-[#4F4B43]",
+  rose: "bg-[#F9EFEF] text-[#A65050] ring-[#E8CACA] dark:bg-[#3D2E30] dark:text-[#E5A0A0] dark:ring-[#5E4347]",
+  sky: "bg-[#ECECE9] text-[#5E5E59] ring-[#4D4D4A]/[0.11] dark:bg-[#393A3F] dark:text-[#C5C4BE] dark:ring-white/10",
 }
 
 const DOT_CLASSES: Record<BadgeVariant, string> = {
-  neutral: "bg-[#73726D] dark:bg-[#A8A7A1]",
-  indigo: "bg-white dark:bg-[#17181A]",
-  emerald: "bg-[#17181A] dark:bg-[#F3F2EE]",
-  amber: "bg-[#7A7265] dark:bg-[#B0A696]",
-  rose: "bg-[#B83B3B] dark:bg-[#F09292]",
-  sky: "bg-[#73726D] dark:bg-[#A8A7A1]",
+  neutral: "bg-[#8B8A84] dark:bg-[#B4B3AD]",
+  indigo: "bg-white dark:bg-[#2D2D2A]",
+  emerald: "bg-[#4D4D4A] dark:bg-[#D9D8D3]",
+  amber: "bg-[#7D7568] dark:bg-[#B4AA9A]",
+  rose: "bg-[#A65050] dark:bg-[#E5A0A0]",
+  sky: "bg-[#8B8A84] dark:bg-[#B4B3AD]",
 }
 
 export function Badge({ children, variant = "neutral", dot = false, className = "" }: BadgeProps) {

@@ -105,7 +105,7 @@ function JsonHighlighter({ value }: { value: unknown }) {
   const lines = useMemo(() => formatted.split("\n"), [formatted])
 
   return (
-    <pre className="max-h-[420px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-[#ECEBE6]">
+    <pre className="max-h-[420px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-[#333330] dark:text-[#ECEBE7]">
       <code>
         {lines.map((line, idx) => {
           const match = line.match(/^(\s*)"([^"]+)":\s*(.*)$/)
@@ -116,25 +116,23 @@ function JsonHighlighter({ value }: { value: unknown }) {
             const isBoolOrNull = /^(true|false|null)/.test(rest)
             const isErrorKey = /error/i.test(key)
             const valClass = isErrorKey
-              ? "text-[#E89898]"
+              ? "text-[#A65050] dark:text-[#E5A0A0]"
               : isString
-                ? "text-[#C8C6BE]"
-                : isNumber
-                  ? "text-[#D4A373]"
-                  : isBoolOrNull
-                    ? "text-[#D4A373]"
-                    : "text-[#9E9C94]"
+                ? "text-[#5A5954] dark:text-[#C8C7C1]"
+                : isNumber || isBoolOrNull
+                  ? "text-[#7A6A56] dark:text-[#D1BEA6]"
+                  : "text-[#8C8B85] dark:text-[#7E7D78]"
             return (
               <div key={idx}>
                 <span>{indent}</span>
-                <span className="text-[#F3F2EE]">"{key}"</span>
-                <span className="text-[#9E9C94]">: </span>
+                <span className="font-medium text-[#333330] dark:text-[#ECEBE7]">"{key}"</span>
+                <span className="text-[#8C8B85] dark:text-[#7E7D78]">: </span>
                 <span className={valClass}>{rest}</span>
               </div>
             )
           }
           return (
-            <div key={idx} className="text-[#9E9C94]">
+            <div key={idx} className="text-[#8C8B85] dark:text-[#7E7D78]">
               {line}
             </div>
           )
@@ -614,14 +612,14 @@ export function PlaygroundPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#17181A]/[0.1] bg-[#F3F3F0] px-3 py-1 text-[11px] font-medium tracking-wide text-[#52524E] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1]">
-            <Sparkles className="h-3 w-3 text-[#17181A] dark:text-[#F3F2EE]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#4D4D4A]/[0.11] bg-[#ECECE9] px-3 py-1 text-[11px] font-medium tracking-wide text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]">
+            <Sparkles className="h-3 w-3 text-[#333330] dark:text-[#ECEBE7]" />
             {t("交互式 API 调试工作台", "Interactive API Workbench")}
           </div>
-          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#17181A] dark:text-[#F3F2EE]">
+          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#333330] dark:text-[#ECEBE7]">
             {t("在线解码实验室", "Solver Playground")}
           </h1>
-          <p className="mt-1 text-sm text-[#52524E] dark:text-[#A8A7A1]">
+          <p className="mt-1 text-sm text-[#62625D] dark:text-[#B4B3AD]">
             {t(
               "直接使用您的 API 密钥实时调试 Turnstile 同步解码、Capsolver 异步任务与 Cloudflare Clearance 接口。",
               "Test Turnstile sync solves, Capsolver async task polling, and Cloudflare clearance directly with your API keys.",
@@ -634,7 +632,7 @@ export function PlaygroundPage() {
           type="button"
           disabled={running}
           onClick={() => void executeRequest(false)}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#F2D0D0] bg-[#FDF2F2] px-3.5 py-2 text-xs font-semibold text-[#B83B3B] transition hover:bg-[#FCE6E6] disabled:opacity-50 dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292] dark:hover:bg-[#3A2224]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#EBD4D4] bg-[#F9EFEF] px-3.5 py-2 text-xs font-semibold text-[#A65050] transition hover:bg-[#F3E2E2] disabled:opacity-50 dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0] dark:hover:bg-[#4A3639]"
         >
           <ShieldAlert className="h-4 w-4" />
           {t("测试无密钥拦截 (401)", "Test No-Key Block (401)")}
@@ -645,8 +643,8 @@ export function PlaygroundPage() {
       <SpotlightCard className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#17181A]/[0.08] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.08] dark:bg-[#25272C] dark:text-[#F3F2EE]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
                 <Key className="h-4 w-4" />
               </div>
               <span className="whitespace-nowrap">{t("调试凭据", "Active Key")}</span>
@@ -659,13 +657,13 @@ export function PlaygroundPage() {
                   value={manualKey}
                   onChange={(e) => setManualKey(e.target.value)}
                   placeholder="sk-trawl-..."
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3 py-2 font-mono text-xs text-[#17181A] outline-none transition placeholder:text-[#73726D]/70 focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3 py-2 font-mono text-xs text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               ) : keys.length > 0 ? (
                 <select
                   value={selectedKeyId}
                   onChange={(e) => setSelectedKeyId(e.target.value)}
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3 py-2 text-xs font-medium text-[#17181A] outline-none transition focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3 py-2 text-xs font-medium text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 >
                   {keys.map((k) => (
                     <option key={k.id} value={k.id}>
@@ -674,13 +672,13 @@ export function PlaygroundPage() {
                   ))}
                 </select>
               ) : (
-                <div className="flex w-full items-center justify-between rounded-xl border border-dashed border-[#17181A]/20 bg-[#F7F7F5] px-3 py-2 text-xs text-[#52524E] dark:border-white/20 dark:bg-[#181A1E] dark:text-[#A8A7A1]">
+                <div className="flex w-full items-center justify-between rounded-xl border border-dashed border-[#4D4D4A]/20 bg-[#F5F5F3] px-3 py-2 text-xs text-[#62625D] dark:border-white/20 dark:bg-[#2B2C30] dark:text-[#B4B3AD]">
                   <span>
                     {t("暂无可用密钥，请先创建或切换手动粘贴", "No API keys yet — create one or paste manually")}
                   </span>
                   <a
                     href="#/keys"
-                    className="font-semibold text-[#17181A] underline underline-offset-4 hover:opacity-75 dark:text-[#F3F2EE]"
+                    className="font-semibold text-[#333330] underline underline-offset-4 hover:opacity-75 dark:text-[#ECEBE7]"
                   >
                     {t("创建密钥", "Create Key")}
                   </a>
@@ -688,27 +686,27 @@ export function PlaygroundPage() {
               )}
 
               {revealingKey && (
-                <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-[#17181A] dark:text-[#F3F2EE]" />
+                <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-[#333330] dark:text-[#ECEBE7]" />
               )}
             </div>
 
             <button
               type="button"
               onClick={() => setManualMode((v) => !v)}
-              className="shrink-0 rounded-xl border border-[#17181A]/[0.1] bg-[#F7F7F5] px-3 py-2 text-xs font-medium text-[#52524E] transition hover:bg-[#EFEFE9] hover:text-[#17181A] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1] dark:hover:bg-[#2E3036] dark:hover:text-[#F3F2EE]"
+              className="shrink-0 rounded-xl border border-[#4D4D4A]/[0.12] bg-[#F5F5F3] px-3 py-2 text-xs font-medium text-[#62625D] transition hover:bg-[#ECECE9] hover:text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD] dark:hover:bg-[#43444A] dark:hover:text-[#ECEBE7]"
             >
               {manualMode ? t("从密钥列表选择", "Use Saved Key") : t("手动粘贴密钥", "Paste Key")}
             </button>
           </div>
 
-          <div className="hidden h-7 w-px bg-[#17181A]/[0.09] dark:bg-white/[0.09] lg:block" />
+          <div className="hidden h-7 w-px bg-[#4D4D4A]/[0.11] dark:bg-white/[0.10] lg:block" />
 
           {/* Auth Header Style */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]">
+            <span className="text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
               {t("传递方式", "Auth via")}:
             </span>
-            <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
+            <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
               {(
                 [
                   { id: "bearer", label: "Bearer" },
@@ -722,8 +720,8 @@ export function PlaygroundPage() {
                   onClick={() => setAuthStyle(opt.id)}
                   className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium transition ${
                     authStyle === opt.id
-                      ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                      : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                      ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                      : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
                   }`}
                 >
                   {opt.label}
@@ -737,10 +735,10 @@ export function PlaygroundPage() {
       {/* 2-Column Studio Workbench */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT: Request Builder */}
-        <div className="space-y-5 rounded-2xl border border-[#17181A]/[0.09] bg-white p-5 lg:col-span-5 dark:border-white/[0.09] dark:bg-[#1D1F23]">
+        <div className="space-y-5 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-5 lg:col-span-5 dark:border-white/[0.10] dark:bg-[#303135]">
           {/* Endpoint Mode Switcher */}
           <div>
-            <div className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#73726D] dark:text-[#7E7D77]">
+            <div className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-[#8B8A84] dark:text-[#8E8D87]">
               {t("选择接口模式", "Endpoint Mode")}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
@@ -772,18 +770,18 @@ export function PlaygroundPage() {
                   onClick={() => setMode(ep.id)}
                   className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition ${
                     mode === ep.id
-                      ? "border-[#17181A] bg-[#17181A]/[0.04] text-[#17181A] dark:border-[#F3F2EE] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
-                      : "border-[#17181A]/[0.09] bg-[#F7F7F5] hover:border-[#17181A]/25 dark:border-white/[0.09] dark:bg-[#181A1E] dark:hover:border-white/25"
+                      ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
+                      : "border-[#4D4D4A]/[0.11] bg-[#F5F5F3] hover:border-[#4D4D4A]/30 dark:border-white/[0.10] dark:bg-[#2B2C30] dark:hover:border-white/25"
                   }`}
                 >
                   <span
                     className={`font-mono text-xs font-semibold ${
-                      mode === ep.id ? "text-[#17181A] dark:text-[#F3F2EE]" : "text-[#52524E] dark:text-[#A8A7A1]"
+                      mode === ep.id ? "text-[#333330] dark:text-[#ECEBE7]" : "text-[#62625D] dark:text-[#B4B3AD]"
                     }`}
                   >
                     {ep.path}
                   </span>
-                  <span className="mt-0.5 text-[11px] text-[#73726D] dark:text-[#7E7D77]">{t(ep.subZh, ep.subEn)}</span>
+                  <span className="mt-0.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">{t(ep.subZh, ep.subEn)}</span>
                 </button>
               ))}
             </div>
@@ -793,10 +791,10 @@ export function PlaygroundPage() {
           {mode !== "cf_clearance" && (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <span className="text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {t("Cloudflare 官方测试预设", "Cloudflare Test Sitekeys")}
                 </span>
-                <span className="text-[11px] text-[#73726D] dark:text-[#7E7D77]">
+                <span className="text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
                   {t("点击填充", "Click to apply")}
                 </span>
               </div>
@@ -811,17 +809,17 @@ export function PlaygroundPage() {
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                       sitekey === preset.sitekey
-                        ? "border-[#17181A] bg-[#17181A]/[0.05] text-[#17181A] dark:border-[#F3F2EE] dark:bg-white/[0.08] dark:text-[#F3F2EE]"
-                        : "border-[#17181A]/[0.1] bg-white text-[#52524E] hover:bg-[#F7F7F5] dark:border-white/[0.1] dark:bg-[#181A1E] dark:text-[#A8A7A1] dark:hover:bg-[#25272C]"
+                        ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
+                        : "border-[#4D4D4A]/[0.11] bg-white text-[#62625D] hover:bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
                     }`}
                   >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         preset.tone === "ink"
-                          ? "bg-[#17181A] dark:bg-[#F3F2EE]"
+                          ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
                           : preset.tone === "taupe"
-                            ? "bg-[#8C8476]"
-                            : "bg-[#B83B3B] dark:bg-[#F09292]"
+                            ? "bg-[#8F877B] dark:bg-[#B2AAA0]"
+                            : "bg-[#A65050] dark:bg-[#E5A0A0]"
                       }`}
                     />
                     {t(preset.labelZh, preset.labelEn)}
@@ -836,9 +834,9 @@ export function PlaygroundPage() {
             <div>
               <label
                 htmlFor="pg-target-url"
-                className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
               >
-                Target URL <span className="text-[#B83B3B] dark:text-[#F09292]">*</span>
+                Target URL <span className="text-[#A65050] dark:text-[#E5A0A0]">*</span>
               </label>
               <input
                 id="pg-target-url"
@@ -846,7 +844,7 @@ export function PlaygroundPage() {
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="https://example.com/"
-                className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2.5 font-mono text-xs text-[#17181A] outline-none transition placeholder:text-[#73726D]/70 focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2.5 font-mono text-xs text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
               />
             </div>
 
@@ -854,9 +852,9 @@ export function PlaygroundPage() {
               <div>
                 <label
                   htmlFor="pg-sitekey"
-                  className="mb-1.5 block text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]"
+                  className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
                 >
-                  Turnstile Sitekey <span className="text-[#B83B3B] dark:text-[#F09292]">*</span>
+                  Turnstile Sitekey <span className="text-[#A65050] dark:text-[#E5A0A0]">*</span>
                 </label>
                 <input
                   id="pg-sitekey"
@@ -864,7 +862,7 @@ export function PlaygroundPage() {
                   value={sitekey}
                   onChange={(e) => setSitekey(e.target.value)}
                   placeholder="0x4AAAAAAA..."
-                  className="w-full rounded-xl border border-[#17181A]/[0.12] bg-white px-3.5 py-2.5 font-mono text-xs text-[#17181A] outline-none transition placeholder:text-[#73726D]/70 focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2.5 font-mono text-xs text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               </div>
             )}
@@ -872,10 +870,10 @@ export function PlaygroundPage() {
             {/* Timeout Slider */}
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <label htmlFor="pg-timeout" className="font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <label htmlFor="pg-timeout" className="font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {t("超时时间 (Timeout)", "Timeout (seconds)")}
                 </label>
-                <span className="rounded-md border border-[#17181A]/[0.1] bg-[#F3F3F0] px-2 py-0.5 font-mono text-xs font-semibold text-[#17181A] tabular-nums dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#F3F2EE]">
+                <span className="rounded-md border border-[#4D4D4A]/[0.11] bg-[#ECECE9] px-2 py-0.5 font-mono text-xs font-semibold text-[#333330] tabular-nums dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
                   {timeoutSec}s
                 </span>
               </div>
@@ -888,7 +886,7 @@ export function PlaygroundPage() {
                   step={5}
                   value={timeoutSec}
                   onChange={(e) => setTimeoutSec(Number(e.target.value))}
-                  className="h-1.5 flex-1 cursor-pointer rounded-lg bg-[#17181A]/[0.12] accent-[#17181A] dark:bg-white/[0.14] dark:accent-[#F3F2EE]"
+                  className="h-1.5 flex-1 cursor-pointer rounded-lg bg-[#4D4D4A]/[0.12] accent-[#4D4D4A] dark:bg-white/[0.14] dark:accent-[#D9D8D3]"
                 />
                 <input
                   type="number"
@@ -896,33 +894,33 @@ export function PlaygroundPage() {
                   max={180}
                   value={timeoutSec}
                   onChange={(e) => setTimeoutSec(Math.min(180, Math.max(5, Number(e.target.value) || 60)))}
-                  className="w-18 rounded-lg border border-[#17181A]/[0.12] bg-white px-2 py-1 text-center font-mono text-xs text-[#17181A] outline-none focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#181A1E] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                  className="w-18 rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2 py-1 text-center font-mono text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                 />
               </div>
             </div>
 
             {/* Collapsible Advanced Options */}
-            <div className="rounded-xl border border-[#17181A]/[0.09] bg-[#F7F7F5] dark:border-white/[0.09] dark:bg-[#181A1E]">
+            <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#2B2C30]">
               <button
                 type="button"
                 onClick={() => setShowAdvanced((v) => !v)}
-                className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-[#52524E] transition hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:text-[#F3F2EE]"
+                className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-[#62625D] transition hover:text-[#333330] dark:text-[#B4B3AD] dark:hover:text-[#ECEBE7]"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Sliders className="h-3.5 w-3.5 text-[#17181A] dark:text-[#F3F2EE]" />
+                  <Sliders className="h-3.5 w-3.5 text-[#333330] dark:text-[#ECEBE7]" />
                   {t("高级参数（代理 / Action / cData / UA）", "Advanced Options (Proxy / Action / cData / UA)")}
                 </span>
                 {showAdvanced ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               </button>
 
               {showAdvanced && (
-                <div className="space-y-3 border-t border-[#17181A]/[0.08] p-3.5 dark:border-white/[0.08]">
+                <div className="space-y-3 border-t border-[#4D4D4A]/[0.09] p-3.5 dark:border-white/[0.08]">
                   {mode !== "cf_clearance" && (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <label
                           htmlFor="pg-action"
-                          className="mb-1 block text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]"
+                          className="mb-1 block text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]"
                         >
                           action (cAction)
                         </label>
@@ -932,13 +930,13 @@ export function PlaygroundPage() {
                           value={actionField}
                           onChange={(e) => setActionField(e.target.value)}
                           placeholder="login"
-                          className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-2.5 py-1.5 font-mono text-xs text-[#17181A] outline-none focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#1D1F23] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                          className="w-full rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 font-mono text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="pg-cdata"
-                          className="mb-1 block text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]"
+                          className="mb-1 block text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]"
                         >
                           cdata
                         </label>
@@ -948,7 +946,7 @@ export function PlaygroundPage() {
                           value={cdataField}
                           onChange={(e) => setCdataField(e.target.value)}
                           placeholder="custom-cdata"
-                          className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-2.5 py-1.5 font-mono text-xs text-[#17181A] outline-none focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#1D1F23] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                          className="w-full rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 font-mono text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                         />
                       </div>
                     </div>
@@ -956,7 +954,7 @@ export function PlaygroundPage() {
                   <div>
                     <label
                       htmlFor="pg-proxy"
-                      className="mb-1 block text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]"
+                      className="mb-1 block text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]"
                     >
                       Proxy URL (http / https / socks5)
                     </label>
@@ -966,13 +964,13 @@ export function PlaygroundPage() {
                       value={proxyField}
                       onChange={(e) => setProxyField(e.target.value)}
                       placeholder="http://user:pass@127.0.0.1:7890"
-                      className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-2.5 py-1.5 font-mono text-xs text-[#17181A] outline-none focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#1D1F23] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                      className="w-full rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 font-mono text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="pg-ua"
-                      className="mb-1 block text-[11px] font-medium text-[#73726D] dark:text-[#7E7D77]"
+                      className="mb-1 block text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]"
                     >
                       User-Agent
                     </label>
@@ -982,7 +980,7 @@ export function PlaygroundPage() {
                       value={userAgentField}
                       onChange={(e) => setUserAgentField(e.target.value)}
                       placeholder="Mozilla/5.0 ..."
-                      className="w-full rounded-lg border border-[#17181A]/[0.12] bg-white px-2.5 py-1.5 font-mono text-xs text-[#17181A] outline-none focus:border-[#17181A]/45 focus:ring-2 focus:ring-[#17181A]/10 dark:border-white/[0.12] dark:bg-[#1D1F23] dark:text-[#F3F2EE] dark:focus:border-white/35 dark:focus:ring-white/10"
+                      className="w-full rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 font-mono text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
                     />
                   </div>
                 </div>
@@ -996,7 +994,7 @@ export function PlaygroundPage() {
               <button
                 type="button"
                 onClick={handleAbort}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B83B3B] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9E2F2F]"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#A65050] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#914343]"
               >
                 <Square className="h-4 w-4 fill-current" />
                 {t("取消执行", "Cancel Request")} ({(elapsedTickMs / 1000).toFixed(1)}s)
@@ -1005,7 +1003,7 @@ export function PlaygroundPage() {
               <button
                 type="button"
                 onClick={() => void executeRequest(true)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#17181A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2D2F34] active:scale-[0.98] dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#4D4D4A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
               >
                 <Play className="h-4 w-4 fill-current" />
                 {t("发送解码请求", "Run Solve Request")}
@@ -1017,20 +1015,20 @@ export function PlaygroundPage() {
         {/* RIGHT: Live Pipeline + Response & Synced Code */}
         <div className="flex flex-col gap-5 lg:col-span-7">
           {/* Architectural Live Execution Pipeline */}
-          <div className="rounded-2xl border border-[#17181A]/[0.09] bg-white p-4 dark:border-white/[0.09] dark:bg-[#1D1F23]">
+          <div className="rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-4 dark:border-white/[0.10] dark:bg-[#303135]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
-                <Cpu className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                <Cpu className="h-4 w-4 text-[#333330] dark:text-[#ECEBE7]" />
                 {t("实时执行管线", "Live Execution Pipeline")}
               </div>
               <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
                 {liveTaskId && (
-                  <span className="inline-flex items-center rounded-full border border-[#17181A]/[0.12] bg-[#F3F3F0] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#17181A] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#F3F2EE]">
+                  <span className="inline-flex items-center rounded-full border border-[#4D4D4A]/[0.12] bg-[#ECECE9] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
                     task: {liveTaskId.slice(0, 8)} · {t(`轮询 ${livePolls} 次`, `polls: ${livePolls}`)}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-lg border border-[#17181A]/[0.08] bg-[#F7F7F5] px-2 py-0.5 text-[#17181A] dark:border-white/[0.08] dark:bg-[#181A1E] dark:text-[#F3F2EE]">
-                  <Clock className="h-3 w-3 text-[#52524E] dark:text-[#A8A7A1]" />
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#4D4D4A]/[0.10] bg-[#F5F5F3] px-2 py-0.5 text-[#333330] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7]">
+                  <Clock className="h-3 w-3 text-[#62625D] dark:text-[#B4B3AD]" />
                   {running
                     ? `${(elapsedTickMs / 1000).toFixed(1)}s`
                     : result
@@ -1048,20 +1046,20 @@ export function PlaygroundPage() {
                     key={step.labelEn}
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all ${
                       state === "done"
-                        ? "border-[#17181A]/20 bg-[#F3F3F0] text-[#17181A] dark:border-white/20 dark:bg-[#25272C] dark:text-[#F3F2EE]"
+                        ? "border-[#4D4D4A]/20 bg-[#ECECE9] text-[#333330] dark:border-white/18 dark:bg-[#393A3F] dark:text-[#ECEBE7]"
                         : state === "active"
-                          ? "border-[#17181A] bg-[#17181A]/[0.05] text-[#17181A] ring-2 ring-[#17181A]/10 dark:border-[#F3F2EE] dark:bg-white/[0.08] dark:text-[#F3F2EE] dark:ring-white/10"
+                          ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] ring-2 ring-[#4D4D4A]/12 dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7] dark:ring-white/10"
                           : state === "error"
-                            ? "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
-                            : "border-[#17181A]/[0.07] bg-[#F7F7F5] text-[#73726D] dark:border-white/[0.07] dark:bg-[#181A1E] dark:text-[#7E7D77]"
+                            ? "border-[#EBD4D4] bg-[#F9EFEF] text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]"
+                            : "border-[#4D4D4A]/[0.09] bg-[#F5F5F3] text-[#8B8A84] dark:border-white/[0.08] dark:bg-[#2B2C30] dark:text-[#8E8D87]"
                     }`}
                   >
                     {state === "done" ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#17181A] dark:text-[#F3F2EE]" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4D4D4A] dark:text-[#D9D8D3]" />
                     ) : state === "active" ? (
-                      <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-[#17181A] dark:text-[#F3F2EE]" />
+                      <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-[#4D4D4A] dark:text-[#D9D8D3]" />
                     ) : state === "error" ? (
-                      <XCircle className="h-4 w-4 shrink-0 text-[#B83B3B] dark:text-[#F09292]" />
+                      <XCircle className="h-4 w-4 shrink-0 text-[#A65050] dark:text-[#E5A0A0]" />
                     ) : (
                       <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-current font-mono text-[10px]">
                         {idx + 1}
@@ -1075,17 +1073,17 @@ export function PlaygroundPage() {
           </div>
 
           {/* Response & Synced Code Panel */}
-          <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#17181A]/[0.09] bg-white dark:border-white/[0.09] dark:bg-[#1D1F23]">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#4D4D4A]/[0.11] bg-white dark:border-white/[0.10] dark:bg-[#303135]">
             {/* Tabs Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#17181A]/[0.08] px-4 py-3 dark:border-white/[0.08]">
-              <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#4D4D4A]/[0.09] px-4 py-3 dark:border-white/[0.08]">
+              <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
                 <button
                   type="button"
                   onClick={() => setRightTab("response")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                     rightTab === "response"
-                      ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                      : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                      ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                      : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
                   }`}
                 >
                   <Terminal className="h-3.5 w-3.5" />
@@ -1094,8 +1092,8 @@ export function PlaygroundPage() {
                     <span
                       className={`ml-0.5 rounded px-1.5 py-0.5 font-mono text-[10px] ${
                         result.status >= 200 && result.status < 300
-                          ? "bg-[#17181A]/[0.08] text-[#17181A] dark:bg-white/[0.12] dark:text-[#F3F2EE]"
-                          : "bg-[#FDF2F2] text-[#B83B3B] dark:bg-[#2F1D1E] dark:text-[#F09292]"
+                          ? "bg-[#4D4D4A]/[0.09] text-[#333330] dark:bg-white/[0.12] dark:text-[#ECEBE7]"
+                          : "bg-[#F9EFEF] text-[#A65050] dark:bg-[#3D2E30] dark:text-[#E5A0A0]"
                       }`}
                     >
                       {result.status || "ERR"}
@@ -1107,8 +1105,8 @@ export function PlaygroundPage() {
                   onClick={() => setRightTab("code")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition ${
                     rightTab === "code"
-                      ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                      : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                      ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                      : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
                   }`}
                 >
                   <Code2 className="h-3.5 w-3.5" />
@@ -1118,7 +1116,7 @@ export function PlaygroundPage() {
 
               {rightTab === "code" ? (
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex rounded-xl bg-[#17181A]/[0.055] p-1 dark:bg-white/[0.06]">
+                  <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
                     {(
                       [
                         { id: "curl", label: "cURL" },
@@ -1132,8 +1130,8 @@ export function PlaygroundPage() {
                         onClick={() => setCodeLang(langOpt.id)}
                         className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition ${
                           codeLang === langOpt.id
-                            ? "bg-white text-[#17181A] shadow-[0_0_0_1px_rgba(23,24,26,0.06),0_1px_4px_rgba(23,24,26,0.08)] dark:bg-[#2C2E34] dark:text-[#F3F2EE]"
-                            : "text-[#73726D] hover:text-[#17181A] dark:text-[#7E7D77] dark:hover:text-[#F3F2EE]"
+                            ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
+                            : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
                         }`}
                       >
                         {langOpt.label}
@@ -1148,15 +1146,15 @@ export function PlaygroundPage() {
                     <span
                       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums ${
                         result.status >= 200 && result.status < 300
-                          ? "border-[#17181A]/[0.14] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.14] dark:bg-[#25272C] dark:text-[#F3F2EE]"
+                          ? "border-[#4D4D4A]/[0.14] bg-[#ECECE9] text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]"
                           : result.status === 429 || result.status === 402
-                            ? "border-[#DCD6CA] bg-[#EFECE6] text-[#5C564C] dark:border-[#3E3B34] dark:bg-[#2A2824] dark:text-[#C5BEB2]"
-                            : "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
+                            ? "border-[#D8D3C7] bg-[#F4F2EC] text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]"
+                            : "border-[#EBD4D4] bg-[#F9EFEF] text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]"
                       }`}
                     >
                       HTTP {result.status} {result.statusText}
                     </span>
-                    <span className="font-mono text-xs text-[#73726D] tabular-nums dark:text-[#7E7D77]">
+                    <span className="font-mono text-xs text-[#8B8A84] tabular-nums dark:text-[#8E8D87]">
                       {formatDuration(result.elapsedMs)}
                     </span>
                     {result.requestId && (
@@ -1169,20 +1167,20 @@ export function PlaygroundPage() {
 
             {/* Tab Content */}
             {rightTab === "code" ? (
-              <div className="flex-1 bg-[#1A1B1F] text-[#ECEBE6]">
-                <pre className="max-h-[460px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-[#ECEBE6]">
+              <div className="flex-1 bg-[#EDEDEA] text-[#333330] dark:bg-[#27282C] dark:text-[#ECEBE7]">
+                <pre className="max-h-[460px] overflow-auto p-4 font-mono text-[12px] leading-relaxed text-[#333330] dark:text-[#ECEBE7]">
                   <code>{liveCode}</code>
                 </pre>
               </div>
             ) : !result && !running ? (
               <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#17181A]/[0.09] bg-[#F3F3F0] text-[#17181A] dark:border-white/[0.09] dark:bg-[#25272C] dark:text-[#F3F2EE]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
                   <Zap className="h-5 w-5" />
                 </div>
-                <h3 className="mt-3.5 text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <h3 className="mt-3.5 text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {t("准备就绪，随时发起实时解码", "Ready to run live API requests")}
                 </h3>
-                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#52524E] dark:text-[#A8A7A1]">
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#62625D] dark:text-[#B4B3AD]">
                   {t(
                     "在左侧选择 Cloudflare 测试 Sitekey 或填入目标站点参数，点击「发送解码请求」即可观察真实求解全过程。",
                     "Pick a Cloudflare test sitekey or enter your target parameters on the left and click Run Solve Request.",
@@ -1192,12 +1190,12 @@ export function PlaygroundPage() {
             ) : running ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
                 <div className="relative flex h-12 w-12 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#17181A]/20 dark:bg-[#F3F2EE]/20" />
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#17181A] text-white dark:bg-[#F3F2EE] dark:text-[#17181A]">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4D4D4A]/20 dark:bg-[#D9D8D3]/20" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]">
                     <RefreshCw className="h-5 w-5 animate-spin" />
                   </div>
                 </div>
-                <div className="text-sm font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {mode === "createTask" && liveTaskId
                     ? t(
                         `正在轮询异步解码结果（第 ${livePolls} 次）...`,
@@ -1205,7 +1203,7 @@ export function PlaygroundPage() {
                       )
                     : t("本地无头浏览器正在执行求解...", "Browser solver is processing challenge...")}
                 </div>
-                <p className="font-mono text-xs text-[#73726D] tabular-nums dark:text-[#7E7D77]">
+                <p className="font-mono text-xs text-[#8B8A84] tabular-nums dark:text-[#8E8D87]">
                   {t("已耗时", "Elapsed")}: {(elapsedTickMs / 1000).toFixed(1)}s / {timeoutSec}s
                 </p>
               </div>
@@ -1214,8 +1212,8 @@ export function PlaygroundPage() {
                 <div className="flex flex-1 flex-col">
                   {/* Unauthenticated 401 verification success callout */}
                   {result.unauthenticatedTest && result.status === 401 && (
-                    <div className="flex items-start gap-3 border-b border-[#17181A]/[0.09] bg-[#F7F7F5] px-4 py-3 text-xs text-[#17181A] dark:border-white/[0.09] dark:bg-[#25272C] dark:text-[#F3F2EE]">
-                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#17181A] dark:text-[#F3F2EE]" />
+                    <div className="flex items-start gap-3 border-b border-[#4D4D4A]/[0.10] bg-[#F5F5F3] px-4 py-3 text-xs text-[#333330] dark:border-white/[0.08] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4D4D4A] dark:text-[#D9D8D3]" />
                       <div>
                         <div className="font-semibold">
                           {t(
@@ -1223,7 +1221,7 @@ export function PlaygroundPage() {
                             "Security Verified: Unauthenticated Request Blocked (401)",
                           )}
                         </div>
-                        <p className="mt-0.5 text-[#52524E] dark:text-[#A8A7A1]">
+                        <p className="mt-0.5 text-[#62625D] dark:text-[#B4B3AD]">
                           {t(
                             "本次拦截已自动写入「调用日志」，可供审计排查。",
                             "This blocked request has been logged in Usage Logs for auditing.",
@@ -1235,15 +1233,15 @@ export function PlaygroundPage() {
 
                   {/* Highlight Solved Turnstile Token */}
                   {result.token && (
-                    <div className="border-b border-[#17181A]/[0.09] bg-[#F7F7F5] p-4 dark:border-white/[0.09] dark:bg-[#25272C]">
+                    <div className="border-b border-[#4D4D4A]/[0.10] bg-[#F5F5F3] p-4 dark:border-white/[0.08] dark:bg-[#393A3F]">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
-                          <CheckCircle2 className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                          <CheckCircle2 className="h-4 w-4 text-[#4D4D4A] dark:text-[#D9D8D3]" />
                           Turnstile Token ({result.token.length} chars)
                         </span>
                         <CopyButton text={result.token} label={t("复制 Token", "Copy Token")} size="sm" />
                       </div>
-                      <div className="max-h-20 overflow-y-auto break-all rounded-lg border border-[#17181A]/[0.09] bg-white px-3 py-2 font-mono text-[11px] text-[#17181A] dark:border-white/[0.09] dark:bg-[#181A1E] dark:text-[#F3F2EE]">
+                      <div className="max-h-20 overflow-y-auto break-all rounded-lg border border-[#4D4D4A]/[0.11] bg-white px-3 py-2 font-mono text-[11px] text-[#333330] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7]">
                         {result.token}
                       </div>
                     </div>
@@ -1251,25 +1249,25 @@ export function PlaygroundPage() {
 
                   {/* Highlight cf_clearance Cookie */}
                   {result.cfClearanceValue && (
-                    <div className="border-b border-[#17181A]/[0.09] bg-[#F7F7F5] p-4 dark:border-white/[0.09] dark:bg-[#25272C]">
+                    <div className="border-b border-[#4D4D4A]/[0.10] bg-[#F5F5F3] p-4 dark:border-white/[0.08] dark:bg-[#393A3F]">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
-                          <Shield className="h-4 w-4 text-[#17181A] dark:text-[#F3F2EE]" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                          <Shield className="h-4 w-4 text-[#4D4D4A] dark:text-[#D9D8D3]" />
                           cf_clearance Cookie
                         </span>
                         <CopyButton text={result.cfClearanceValue} label={t("复制 Cookie", "Copy Cookie")} size="sm" />
                       </div>
-                      <div className="max-h-20 overflow-y-auto break-all rounded-lg border border-[#17181A]/[0.09] bg-white px-3 py-2 font-mono text-[11px] text-[#17181A] dark:border-white/[0.09] dark:bg-[#181A1E] dark:text-[#F3F2EE]">
+                      <div className="max-h-20 overflow-y-auto break-all rounded-lg border border-[#4D4D4A]/[0.11] bg-white px-3 py-2 font-mono text-[11px] text-[#333330] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7]">
                         {result.cfClearanceValue}
                       </div>
                     </div>
                   )}
 
                   {/* Raw JSON Response */}
-                  <div className="relative flex-1 bg-[#1A1B1F] text-[#ECEBE6]">
-                    <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#15161A] px-4 py-2 text-[11px] text-[#9E9C94]">
+                  <div className="relative flex-1 bg-[#EDEDEA] text-[#333330] dark:bg-[#27282C] dark:text-[#ECEBE7]">
+                    <div className="flex items-center justify-between border-b border-[#4D4D4A]/[0.10] bg-[#E4E4E0] px-4 py-2 text-[11px] text-[#62625D] dark:border-white/[0.08] dark:bg-[#2F3035] dark:text-[#B4B3AD]">
                       <span className="inline-flex items-center gap-1.5 font-mono">
-                        <Layers className="h-3.5 w-3.5 text-[#C8C6BE]" />
+                        <Layers className="h-3.5 w-3.5 text-[#62625D] dark:text-[#B4B3AD]" />
                         application/json
                       </span>
                       <CopyButton

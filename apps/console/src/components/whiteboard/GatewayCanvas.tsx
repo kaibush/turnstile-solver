@@ -272,8 +272,8 @@ export function GatewayCanvas({
         title: t("客户端 / SDK", "Client / SDK"),
         subtitle: "Bearer · X-API-Key · clientKey",
         icon: Globe,
-        iconBox: "bg-[#17181A]/[0.06] text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]",
-        led: "bg-[#17181A] dark:bg-[#F3F2EE]",
+        iconBox: "bg-[#4D4D4A]/[0.075] text-[#4D4D4A] dark:bg-white/[0.09] dark:text-[#ECEBE7]",
+        led: "bg-[#4D4D4A] dark:bg-[#D9D8D3]",
         pulse: true,
         badgeText: isHero ? t("多协议兼容", "Multi-Protocol") : `${formatNumber(totalRequests)} ${t("次请求", "reqs")}`,
         badgeVariant: "neutral" as const,
@@ -298,9 +298,9 @@ export function GatewayCanvas({
           : t("当前为开放模式", "Open Access Mode"),
         icon: ShieldIcon,
         iconBox: shieldEnabled
-          ? "bg-[#17181A] text-white dark:bg-[#F3F2EE] dark:text-[#17181A]"
-          : "bg-[#FDF2F2] text-[#B83B3B] dark:bg-[#2F1D1E] dark:text-[#F09292]",
-        led: shieldEnabled ? "bg-[#17181A] dark:bg-[#F3F2EE]" : "bg-[#B83B3B] dark:bg-[#F09292]",
+          ? "bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
+          : "bg-[#F9EFEF] text-[#A65050] dark:bg-[#3D2E30] dark:text-[#E5A0A0]",
+        led: shieldEnabled ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]" : "bg-[#A65050] dark:bg-[#E5A0A0]",
         pulse: shieldEnabled,
         badgeText: shieldEnabled ? `${t("已拦截", "Blocked")} ${formatNumber(authDenied)}` : t("鉴权关闭", "Guard OFF"),
         badgeVariant: shieldEnabled ? ("emerald" as const) : ("rose" as const),
@@ -327,8 +327,8 @@ export function GatewayCanvas({
         title: t("配额与限流器", "Quota & RPM Guard"),
         subtitle: t("多租户额度 · 令牌桶限速", "Per-Key Quota · RPM Limiter"),
         icon: Gauge,
-        iconBox: "bg-[#17181A]/[0.06] text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]",
-        led: "bg-[#52524E] dark:bg-[#A8A7A1]",
+        iconBox: "bg-[#4D4D4A]/[0.075] text-[#4D4D4A] dark:bg-white/[0.09] dark:text-[#ECEBE7]",
+        led: "bg-[#62625D] dark:bg-[#B4B3AD]",
         pulse: activeKeys > 0,
         badgeText: `${formatNumber(activeKeys)} / ${formatNumber(totalKeys)} ${t("活跃密钥", "Keys")}`,
         badgeVariant: "neutral" as const,
@@ -356,8 +356,8 @@ export function GatewayCanvas({
         title: t("Camoufox 浏览器池", "Camoufox Pool"),
         subtitle: poolReady ? t("指纹隔离热池在线", "Anti-Detect Warm Pool") : t("浏览器池预热中", "Warming Instances"),
         icon: Cpu,
-        iconBox: "bg-[#17181A]/[0.06] text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]",
-        led: poolReady ? "bg-[#17181A] dark:bg-[#F3F2EE]" : "bg-[#7A7265] dark:bg-[#B0A696]",
+        iconBox: "bg-[#4D4D4A]/[0.075] text-[#4D4D4A] dark:bg-white/[0.09] dark:text-[#ECEBE7]",
+        led: poolReady ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]" : "bg-[#7D7568] dark:bg-[#B4AA9A]",
         pulse: poolReady,
         badgeText: `${poolAvailable}/${poolSize} ${t("空闲", "Idle")}${poolBusy > 0 ? ` · ${poolBusy} ${t("繁忙", "Busy")}` : ""}`,
         badgeVariant: poolReady ? ("emerald" as const) : ("amber" as const),
@@ -379,13 +379,13 @@ export function GatewayCanvas({
         title: t("Turnstile & CF 解码", "Turnstile & CF Solver"),
         subtitle: t("自动化质询穿透引擎", "Automated Challenge Engine"),
         icon: Sparkles,
-        iconBox: "bg-[#17181A] text-white dark:bg-[#F3F2EE] dark:text-[#17181A]",
+        iconBox: "bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]",
         led:
           successRate >= 90
-            ? "bg-[#17181A] dark:bg-[#F3F2EE]"
+            ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
             : successRate >= 70
-              ? "bg-[#7A7265] dark:bg-[#B0A696]"
-              : "bg-[#B83B3B] dark:bg-[#F09292]",
+              ? "bg-[#7D7568] dark:bg-[#B4AA9A]"
+              : "bg-[#A65050] dark:bg-[#E5A0A0]",
         pulse: true,
         badgeText: `${successRate.toFixed(1)}% · ${formatDuration(avgDurationMs)}`,
         badgeVariant:
@@ -553,9 +553,9 @@ export function GatewayCanvas({
   const inspected = selectedNode ? nodeMeta[selectedNode] : null
   const orderedNodes: NodeId[] = ["client", "auth", "quota", "pool", "solver"]
 
-  const inkPrimary = isDark ? "#F3F2EE" : "#17181A"
-  const inkCable = isDark ? "#6E6D68" : "#9A9993"
-  const inkCrimson = isDark ? "#F08A8A" : "#B83B3B"
+  const inkPrimary = isDark ? "#D9D8D3" : "#4D4D4A"
+  const inkCable = isDark ? "#6F6F6A" : "#8C8B85"
+  const inkCrimson = isDark ? "#E5A0A0" : "#A65050"
 
   return (
     <div
@@ -565,7 +565,7 @@ export function GatewayCanvas({
       onPointerUp={handleCanvasPointerUp}
       onPointerCancel={handleCanvasPointerUp}
       onWheel={handleWheel}
-      className={`bg-whiteboard-grid relative select-none overflow-hidden rounded-2xl border border-[#17181A]/[0.09] dark:border-white/[0.09] ${
+      className={`bg-whiteboard-grid relative select-none overflow-hidden rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#F3F3F0] dark:border-white/[0.1] dark:bg-[#28292D] ${
         isPanning ? "cursor-grabbing" : "cursor-grab"
       } ${isHero ? "h-[336px] w-full" : "h-full min-h-[376px] w-full"} ${className}`}
     >
@@ -575,14 +575,14 @@ export function GatewayCanvas({
         className="studio-glass pointer-events-auto absolute top-3 left-3 z-20 flex items-center gap-2.5 rounded-full px-3 py-1.5 text-xs"
       >
         <span className="relative flex h-2 w-2">
-          <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#17181A]/40 dark:bg-[#F3F2EE]/40" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
+          <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#4D4D4A]/40 dark:bg-[#D9D8D3]/40" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4D4D4A] dark:bg-[#D9D8D3]" />
         </span>
-        <span className="font-semibold tracking-[-0.01em] text-[#17181A] dark:text-[#F3F2EE]">
+        <span className="font-semibold tracking-[-0.01em] text-[#333330] dark:text-[#ECEBE7]">
           {isHero ? t("实时网关管道", "Live Gateway Pipeline") : t("可交互拓扑画布", "Interactive Topology")}
         </span>
-        <span className="hidden h-3 w-px bg-[#17181A]/[0.12] sm:inline-block dark:bg-white/[0.14]" />
-        <span className="hidden text-[11px] text-[#73726D] sm:inline dark:text-[#8E8D87]">
+        <span className="hidden h-3 w-px bg-[#4D4D4A]/[0.15] sm:inline-block dark:bg-white/[0.14]" />
+        <span className="hidden text-[11px] text-[#62625D] sm:inline dark:text-[#B4B3AD]">
           {t("拖拽节点 · 点击检查", "Drag nodes · Click to inspect")}
         </span>
       </div>
@@ -598,7 +598,7 @@ export function GatewayCanvas({
           type="button"
           onClick={() => applyZoom(-0.15)}
           title={t("缩小", "Zoom Out")}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#52524E] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#62625D] transition-colors hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] dark:text-[#B4B3AD] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -606,7 +606,7 @@ export function GatewayCanvas({
           type="button"
           onClick={() => fitView(false)}
           title={t("适应画布", "Fit View")}
-          className="tabular-nums flex h-7 min-w-[46px] items-center justify-center rounded-lg px-1.5 font-mono text-[11px] font-semibold text-[#17181A] transition-colors hover:bg-[#17181A]/[0.06] dark:text-[#F3F2EE] dark:hover:bg-white/[0.08]"
+          className="tabular-nums flex h-7 min-w-[46px] items-center justify-center rounded-lg px-1.5 font-mono text-[11px] font-semibold text-[#333330] transition-colors hover:bg-[#4D4D4A]/[0.065] dark:text-[#ECEBE7] dark:hover:bg-white/[0.08]"
         >
           {Math.round(zoom * 100)}%
         </button>
@@ -614,16 +614,16 @@ export function GatewayCanvas({
           type="button"
           onClick={() => applyZoom(0.15)}
           title={t("放大", "Zoom In")}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#52524E] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-[#62625D] transition-colors hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] dark:text-[#B4B3AD] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
-        <div className="mx-0.5 h-4 w-px bg-[#17181A]/[0.1] dark:bg-white/[0.12]" />
+        <div className="mx-0.5 h-4 w-px bg-[#4D4D4A]/[0.12] dark:bg-white/[0.12]" />
         <button
           type="button"
           onClick={handleReset}
           title={t("重置布局", "Reset Canvas")}
-          className="flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-medium text-[#52524E] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:text-[#A8A7A1] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
+          className="flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-medium text-[#62625D] transition-colors hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] dark:text-[#B4B3AD] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
         >
           <RotateCcw className="h-3 w-3" />
           <span className="hidden sm:inline">{t("重置", "Reset")}</span>
@@ -734,17 +734,17 @@ export function GatewayCanvas({
                 transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${isDragging ? 1.02 : 1})`,
                 zIndex: isDragging ? 30 : isSelected ? 20 : 10,
               }}
-              className={`group absolute top-0 left-0 overflow-hidden rounded-xl border bg-white p-3 transition-[box-shadow,border-color,background-color] duration-200 dark:bg-[#202227] ${
+              className={`group absolute top-0 left-0 overflow-hidden rounded-xl border bg-white p-3 transition-[box-shadow,border-color,background-color] duration-200 dark:bg-[#323338] ${
                 isDragging
-                  ? "cursor-grabbing border-[#17181A] shadow-[0_18px_36px_-12px_rgba(23,24,26,0.22)] dark:border-[#F3F2EE] dark:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.7)]"
+                  ? "cursor-grabbing border-[#4D4D4A] shadow-[0_18px_36px_-12px_rgba(77,77,74,0.22)] dark:border-[#D9D8D3] dark:shadow-[0_20px_40px_-12px_rgba(24,25,28,0.52)]"
                   : isSelected
-                    ? "cursor-grab border-[#17181A] shadow-[0_6px_20px_-8px_rgba(23,24,26,0.16)] ring-3 ring-[#17181A]/10 dark:border-[#F3F2EE] dark:ring-white/12"
-                    : "cursor-grab border-[#17181A]/[0.1] shadow-[0_0_0_1px_rgba(23,24,26,0.03),0_2px_8px_rgba(23,24,26,0.05)] hover:border-[#17181A]/35 hover:shadow-[0_8px_20px_-10px_rgba(23,24,26,0.14)] dark:border-white/[0.1] dark:shadow-[0_4px_16px_-6px_rgba(0,0,0,0.5)] dark:hover:border-white/30"
+                    ? "cursor-grab border-[#4D4D4A] shadow-[0_6px_20px_-8px_rgba(77,77,74,0.16)] ring-3 ring-[#4D4D4A]/12 dark:border-[#D9D8D3] dark:ring-white/14"
+                    : "cursor-grab border-[#4D4D4A]/[0.11] shadow-[0_0_0_1px_rgba(77,77,74,0.04),0_2px_8px_rgba(77,77,74,0.06)] hover:border-[#4D4D4A]/35 hover:shadow-[0_8px_20px_-10px_rgba(77,77,74,0.14)] dark:border-white/[0.1] dark:shadow-[0_4px_16px_-6px_rgba(24,25,28,0.4)] dark:hover:border-white/30"
               }`}
             >
               {/* Specimen Index Header Strip */}
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#9A9993] dark:text-[#777670]">
+                <span className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#8B8A84] dark:text-[#8B8A84]">
                   {item.code}
                 </span>
                 <span className="relative flex h-2 w-2 shrink-0">
@@ -762,10 +762,10 @@ export function GatewayCanvas({
                   <Icon className="h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-[12.5px] font-semibold tracking-[-0.015em] text-[#17181A] dark:text-[#F3F2EE]">
+                  <div className="truncate text-[12.5px] font-semibold tracking-[-0.015em] text-[#333330] dark:text-[#ECEBE7]">
                     {item.title}
                   </div>
-                  <div className="truncate text-[10px] text-[#73726D] dark:text-[#8E8D87]">{item.subtitle}</div>
+                  <div className="truncate text-[10px] text-[#62625D] dark:text-[#B4B3AD]">{item.subtitle}</div>
                 </div>
               </div>
 
@@ -773,7 +773,7 @@ export function GatewayCanvas({
                 <Badge variant={item.badgeVariant} className="!px-2 !py-0.5 !text-[10px] tabular-nums">
                   {item.badgeText}
                 </Badge>
-                <span className="font-mono text-[9.5px] font-medium uppercase tracking-wider text-[#9A9993] opacity-0 transition-opacity group-hover:opacity-100 dark:text-[#777670]">
+                <span className="font-mono text-[9.5px] font-medium uppercase tracking-wider text-[#8B8A84] opacity-0 transition-opacity group-hover:opacity-100 dark:text-[#8B8A84]">
                   {t("详情", "Inspect")}
                 </span>
               </div>
@@ -794,10 +794,10 @@ export function GatewayCanvas({
                 <inspected.icon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#9A9993] dark:text-[#777670]">
+                <div className="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#8B8A84] dark:text-[#8B8A84]">
                   {inspected.code}
                 </div>
-                <div className="truncate text-sm font-semibold tracking-[-0.015em] text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="truncate text-sm font-semibold tracking-[-0.015em] text-[#333330] dark:text-[#ECEBE7]">
                   {inspected.title}
                 </div>
               </div>
@@ -805,23 +805,23 @@ export function GatewayCanvas({
             <button
               type="button"
               onClick={() => setSelectedNode(null)}
-              className="rounded-lg p-1 text-[#9A9993] transition-colors hover:bg-[#17181A]/[0.06] hover:text-[#17181A] dark:hover:bg-white/[0.08] dark:hover:text-[#F3F2EE]"
+              className="rounded-lg p-1 text-[#8B8A84] transition-colors hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
               aria-label="Close inspector"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <p className="mt-2 text-xs leading-relaxed text-[#52524E] dark:text-[#A8A7A1]">{inspected.description}</p>
+          <p className="mt-2 text-xs leading-relaxed text-[#62625D] dark:text-[#B4B3AD]">{inspected.description}</p>
 
           <div className="mt-3 grid grid-cols-3 gap-1.5">
             {inspected.metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="rounded-xl border border-[#17181A]/[0.07] bg-[#F7F7F5] px-2 py-1.5 dark:border-white/[0.07] dark:bg-[#151619]"
+                className="rounded-xl border border-[#4D4D4A]/[0.1] bg-[#ECECE9]/80 px-2 py-1.5 dark:border-white/[0.08] dark:bg-[#28292D]"
               >
-                <div className="truncate text-[10px] text-[#73726D] dark:text-[#8E8D87]">{metric.label}</div>
-                <div className="tabular-nums mt-0.5 truncate text-xs font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="truncate text-[10px] text-[#62625D] dark:text-[#B4B3AD]">{metric.label}</div>
+                <div className="tabular-nums mt-0.5 truncate text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
                   {metric.value}
                 </div>
               </div>
@@ -832,7 +832,7 @@ export function GatewayCanvas({
             <button
               type="button"
               onClick={() => onNavigate(inspected.actionRoute)}
-              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#17181A] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#2C2E33] active:scale-[0.98] dark:bg-[#F3F2EE] dark:text-[#17181A] dark:hover:bg-white"
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#4D4D4A] px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
             >
               <span>{inspected.actionLabel}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -845,15 +845,15 @@ export function GatewayCanvas({
       {!isHero && !inspected && (
         <div
           data-canvas-ui="true"
-          className="pointer-events-none absolute bottom-3 left-3 z-10 hidden items-center gap-3 rounded-full border border-[#17181A]/[0.08] bg-white/85 px-3 py-1 text-[11px] text-[#73726D] backdrop-blur-md sm:flex dark:border-white/[0.08] dark:bg-[#1D1F23]/85 dark:text-[#8E8D87]"
+          className="pointer-events-none absolute bottom-3 left-3 z-10 hidden items-center gap-3 rounded-full border border-[#4D4D4A]/[0.11] bg-white/85 px-3 py-1 text-[11px] text-[#62625D] backdrop-blur-md sm:flex dark:border-white/[0.1] dark:bg-[#303135]/85 dark:text-[#B4B3AD]"
         >
           <span className="inline-flex items-center gap-1.5">
-            <Activity className="h-3 w-3 text-[#17181A] dark:text-[#F3F2EE]" />
+            <Activity className="h-3 w-3 text-[#4D4D4A] dark:text-[#D9D8D3]" />
             {t("点击任意节点展开实时遥测", "Click any node for live telemetry")}
           </span>
-          <span className="h-3 w-px bg-[#17181A]/[0.1] dark:bg-white/[0.12]" />
+          <span className="h-3 w-px bg-[#4D4D4A]/[0.12] dark:bg-white/[0.12]" />
           <span className="inline-flex items-center gap-1">
-            <Maximize2 className="h-3 w-3 text-[#9A9993]" />
+            <Maximize2 className="h-3 w-3 text-[#8B8A84]" />
             {t("Ctrl + 滚轮缩放", "Ctrl + Scroll to zoom")}
           </span>
         </div>

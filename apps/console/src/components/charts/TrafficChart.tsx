@@ -216,10 +216,10 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
   const activeX = hoverIndex !== null && chart ? chart.totalPts[hoverIndex]?.x : null
   const tooltipOnLeft = activeX !== null && activeX > width * 0.62
 
-  const totalStroke = isDark ? "#F3F2EE" : "#17181A"
-  const successStroke = isDark ? "#A8A7A1" : "#73726D"
-  const failedStroke = isDark ? "#F08A8A" : "#B83B3B"
-  const pointHaloStroke = isDark ? "#1D1F23" : "#FFFFFF"
+  const totalStroke = isDark ? "#DCDCD7" : "#4D4D4A"
+  const successStroke = isDark ? "#A9A8A2" : "#8C8B85"
+  const failedStroke = isDark ? "#E5A0A0" : "#A65050"
+  const pointHaloStroke = isDark ? "#303135" : "#FFFFFF"
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -230,11 +230,11 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
           onClick={() => toggleSeries("total")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.total
-              ? "border-[#17181A]/20 bg-[#17181A]/[0.05] text-[#17181A] dark:border-white/20 dark:bg-white/[0.08] dark:text-[#F3F2EE]"
-              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
+              ? "border-[#4D4D4A]/20 bg-[#4D4D4A]/[0.065] text-[#333330] dark:border-white/20 dark:bg-white/[0.09] dark:text-[#ECEBE7]"
+              : "border-[#4D4D4A]/[0.1] bg-transparent text-[#8B8A84] line-through dark:border-white/[0.1] dark:text-[#706F6A]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
+          <span className="h-2 w-2 rounded-full bg-[#4D4D4A] dark:bg-[#DCDCD7]" />
           {t("总请求", "Total")}
         </button>
 
@@ -243,11 +243,11 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
           onClick={() => toggleSeries("success")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.success
-              ? "border-[#17181A]/[0.12] bg-[#F7F7F5] text-[#52524E] dark:border-white/[0.12] dark:bg-[#25272C] dark:text-[#A8A7A1]"
-              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
+              ? "border-[#4D4D4A]/[0.13] bg-[#ECECE9] text-[#62625D] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#B4B3AD]"
+              : "border-[#4D4D4A]/[0.1] bg-transparent text-[#8B8A84] line-through dark:border-white/[0.1] dark:text-[#706F6A]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-[#73726D] dark:bg-[#A8A7A1]" />
+          <span className="h-2 w-2 rounded-full bg-[#8C8B85] dark:bg-[#A9A8A2]" />
           {t("解码成功", "Success")}
         </button>
 
@@ -256,11 +256,11 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
           onClick={() => toggleSeries("failed")}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
             visibleSeries.failed
-              ? "border-[#F2D0D0] bg-[#FDF2F2] text-[#B83B3B] dark:border-[#5A2D30] dark:bg-[#2F1D1E] dark:text-[#F09292]"
-              : "border-[#17181A]/[0.08] bg-transparent text-[#9A9993] line-through dark:border-white/[0.08] dark:text-[#5C5B56]"
+              ? "border-[#E8CACA] bg-[#F9EFEF] text-[#A65050] dark:border-[#5E4347] dark:bg-[#3D2E30] dark:text-[#E5A0A0]"
+              : "border-[#4D4D4A]/[0.1] bg-transparent text-[#8B8A84] line-through dark:border-white/[0.1] dark:text-[#706F6A]"
           }`}
         >
-          <span className="h-2 w-2 rounded-full bg-[#B83B3B] dark:bg-[#F08A8A]" />
+          <span className="h-2 w-2 rounded-full bg-[#A65050] dark:bg-[#E5A0A0]" />
           {t("失败 / 拦截", "Failed / Blocked")}
         </button>
       </div>
@@ -268,28 +268,28 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
       {/* Responsive SVG Canvas */}
       <div ref={containerRef} className="relative w-full" style={{ height }}>
         {loading ? (
-          <div className="flex h-full w-full flex-col justify-between rounded-xl border border-dashed border-[#17181A]/[0.1] bg-[#F7F7F5]/60 p-4 dark:border-white/[0.1] dark:bg-[#191B1F]/70">
-            <div className="h-3 w-24 animate-pulse rounded bg-[#17181A]/[0.08] dark:bg-white/[0.08]" />
+          <div className="flex h-full w-full flex-col justify-between rounded-xl border border-dashed border-[#4D4D4A]/[0.13] bg-[#ECECE9]/55 p-4 dark:border-white/[0.1] dark:bg-[#2B2C30]/75">
+            <div className="h-3 w-24 animate-pulse rounded bg-[#4D4D4A]/[0.09] dark:bg-white/[0.09]" />
             <div className="flex h-32 items-end gap-3">
               {[42, 68, 52, 85, 60, 74, 90, 56, 64, 78].map((h, i) => (
                 <div
                   key={i}
-                  className="flex-1 animate-pulse rounded-t-md bg-[#17181A]/[0.07] dark:bg-white/[0.08]"
+                  className="flex-1 animate-pulse rounded-t-md bg-[#4D4D4A]/[0.08] dark:bg-white/[0.09]"
                   style={{ height: `${h}%` }}
                 />
               ))}
             </div>
-            <div className="h-2.5 w-full animate-pulse rounded bg-[#17181A]/[0.06] dark:bg-white/[0.06]" />
+            <div className="h-2.5 w-full animate-pulse rounded bg-[#4D4D4A]/[0.07] dark:bg-white/[0.07]" />
           </div>
         ) : !chart ? (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-dashed border-[#17181A]/[0.1] bg-[#F7F7F5]/60 text-center dark:border-white/[0.1] dark:bg-[#191B1F]/60">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#17181A]/[0.06] text-[#17181A] dark:bg-white/[0.08] dark:text-[#F3F2EE]">
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-dashed border-[#4D4D4A]/[0.13] bg-[#ECECE9]/55 text-center dark:border-white/[0.1] dark:bg-[#2B2C30]/65">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4D4D4A]/[0.07] text-[#4D4D4A] dark:bg-white/[0.09] dark:text-[#ECEBE7]">
               <BarChart3 className="h-5 w-5" />
             </div>
-            <p className="mt-2.5 text-sm font-medium text-[#17181A] dark:text-[#F3F2EE]">
+            <p className="mt-2.5 text-sm font-medium text-[#333330] dark:text-[#ECEBE7]">
               {t("该时间段暂无调用流量", "No traffic recorded in this window")}
             </p>
-            <p className="mt-1 text-xs text-[#73726D] dark:text-[#8E8D87]">
+            <p className="mt-1 text-xs text-[#62625D] dark:text-[#B4B3AD]">
               {t(
                 "通过 API 密钥或解码实验室发起请求后，趋势曲线将实时绘制。",
                 "Traffic curves appear automatically after your first API call.",
@@ -308,7 +308,7 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
             >
               <defs>
                 <linearGradient id={`${uid}-total`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={totalStroke} stopOpacity={isDark ? "0.14" : "0.09"} />
+                  <stop offset="0%" stopColor={totalStroke} stopOpacity={isDark ? "0.14" : "0.10"} />
                   <stop offset="100%" stopColor={totalStroke} stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id={`${uid}-success`} x1="0" y1="0" x2="0" y2="1">
@@ -332,13 +332,13 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                     stroke="currentColor"
                     strokeOpacity={idx === 0 ? 0.14 : 0.08}
                     strokeDasharray={idx === 0 ? undefined : "3 4"}
-                    className="text-[#73726D] dark:text-[#8E8D87]"
+                    className="text-[#62625D] dark:text-[#B4B3AD]"
                   />
                   <text
                     x={padding.left - 8}
                     y={tick.y + 3.5}
                     textAnchor="end"
-                    className="tabular-nums fill-[#9A9993] font-mono text-[10px] font-medium dark:fill-[#777670]"
+                    className="tabular-nums fill-[#8B8A84] font-mono text-[10px] font-medium dark:fill-[#8B8A84]"
                   >
                     {tick.value >= 1000 ? `${(tick.value / 1000).toFixed(1)}k` : tick.value}
                   </text>
@@ -352,7 +352,7 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                   x={tick.x}
                   y={height - 8}
                   textAnchor="middle"
-                  className="tabular-nums fill-[#9A9993] font-mono text-[10px] font-medium dark:fill-[#777670]"
+                  className="tabular-nums fill-[#8B8A84] font-mono text-[10px] font-medium dark:fill-[#8B8A84]"
                 >
                   {tick.label}
                 </text>
@@ -485,48 +485,48 @@ export function TrafficChart({ data, loading = false, height = 256, className = 
                   left: tooltipOnLeft ? Math.max(8, activeX - 220) : Math.min(width - 216, activeX + 14),
                 }}
               >
-                <div className="mb-2 flex items-center justify-between border-b border-[#17181A]/[0.08] pb-1.5 dark:border-white/[0.08]">
-                  <span className="tabular-nums font-mono font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                <div className="mb-2 flex items-center justify-between border-b border-[#4D4D4A]/[0.11] pb-1.5 dark:border-white/[0.1]">
+                  <span className="tabular-nums font-mono font-semibold text-[#333330] dark:text-[#ECEBE7]">
                     {activePoint.label}
                   </span>
-                  <span className="tabular-nums text-[10.5px] font-medium text-[#73726D] dark:text-[#8E8D87]">
+                  <span className="tabular-nums text-[10.5px] font-medium text-[#62625D] dark:text-[#B4B3AD]">
                     {formatDuration(activePoint.avgDurationMs)}
                   </span>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
-                      <span className="h-2 w-2 rounded-full bg-[#17181A] dark:bg-[#F3F2EE]" />
+                    <span className="flex items-center gap-1.5 text-[#62625D] dark:text-[#B4B3AD]">
+                      <span className="h-2 w-2 rounded-full bg-[#4D4D4A] dark:bg-[#DCDCD7]" />
                       {t("总调用", "Total")}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                    <span className="tabular-nums font-semibold text-[#333330] dark:text-[#ECEBE7]">
                       {formatNumber(activePoint.total)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
-                      <span className="h-2 w-2 rounded-full bg-[#73726D] dark:bg-[#A8A7A1]" />
+                    <span className="flex items-center gap-1.5 text-[#62625D] dark:text-[#B4B3AD]">
+                      <span className="h-2 w-2 rounded-full bg-[#8C8B85] dark:bg-[#A9A8A2]" />
                       {t("解码成功", "Success")}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#17181A] dark:text-[#F3F2EE]">
+                    <span className="tabular-nums font-semibold text-[#333330] dark:text-[#ECEBE7]">
                       {formatNumber(activePoint.success)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
-                      <span className="h-2 w-2 rounded-full bg-[#B83B3B] dark:bg-[#F08A8A]" />
+                    <span className="flex items-center gap-1.5 text-[#62625D] dark:text-[#B4B3AD]">
+                      <span className="h-2 w-2 rounded-full bg-[#A65050] dark:bg-[#E5A0A0]" />
                       {t("解码失败", "Failed")}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#B83B3B] dark:text-[#F09292]">
+                    <span className="tabular-nums font-semibold text-[#A65050] dark:text-[#E5A0A0]">
                       {formatNumber(activePoint.error)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[#52524E] dark:text-[#A8A7A1]">
-                      <span className="h-2 w-2 rounded-full bg-[#7A7265] dark:bg-[#B0A696]" />
+                    <span className="flex items-center gap-1.5 text-[#62625D] dark:text-[#B4B3AD]">
+                      <span className="h-2 w-2 rounded-full bg-[#7D7568] dark:bg-[#B4AA9A]" />
                       {t("鉴权拦截", "Auth Denied")}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#5C564C] dark:text-[#C5BEB2]">
+                    <span className="tabular-nums font-semibold text-[#615B51] dark:text-[#C7C0B4]">
                       {formatNumber(activePoint.authDenied)}
                     </span>
                   </div>

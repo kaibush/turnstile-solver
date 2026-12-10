@@ -3,65 +3,65 @@
 
 @layer base {
   :root {
-    --surface-canvas: #f7f7f5;
+    --surface-canvas: #f5f5f3;
     --surface-card: #ffffff;
     --surface-elevated: #ffffff;
-    --surface-subtle: #f1f1ee;
-    --surface-plate: rgba(23, 24, 26, 0.05);
-    --surface-plate-hover: rgba(23, 24, 26, 0.085);
-    --border-hairline: rgba(23, 24, 26, 0.09);
-    --border-strong: rgba(23, 24, 26, 0.16);
-    --text-primary: #17181a;
-    --text-secondary: #52524e;
-    --text-muted: #73726d;
-    --text-faint: #9a9993;
-    --ink-accent: #17181a;
-    --ink-crimson: #b83b3b;
-    --dot-color: rgba(23, 24, 26, 0.11);
-    --dot-color-subtle: rgba(23, 24, 26, 0.075);
-    --spotlight-color: rgba(23, 24, 26, 0.04);
-    --spotlight-border: rgba(23, 24, 26, 0.18);
+    --surface-subtle: #ecece9;
+    --surface-plate: rgba(77, 77, 74, 0.065);
+    --surface-plate-hover: rgba(77, 77, 74, 0.11);
+    --border-hairline: rgba(77, 77, 74, 0.11);
+    --border-strong: rgba(77, 77, 74, 0.2);
+    --text-primary: #333330;
+    --text-secondary: #62625d;
+    --text-muted: #8b8a84;
+    --text-faint: #a3a29c;
+    --ink-accent: #4d4d4a;
+    --ink-crimson: #a65050;
+    --dot-color: rgba(77, 77, 74, 0.11);
+    --dot-color-subtle: rgba(77, 77, 74, 0.075);
+    --spotlight-color: rgba(77, 77, 74, 0.045);
+    --spotlight-border: rgba(77, 77, 74, 0.18);
     --glass-bg: rgba(255, 255, 255, 0.88);
-    --glass-border: rgba(23, 24, 26, 0.09);
-    --obj: 0 0 0 1px rgba(23, 24, 26, 0.06), 0 2px 8px rgba(23, 24, 26, 0.055);
-    --shadow-card: 0 0 0 1px rgba(23, 24, 26, 0.06), 0 2px 8px rgba(23, 24, 26, 0.045);
-    --shadow-float: 0 0 0 1px rgba(23, 24, 26, 0.07), 0 12px 32px -10px rgba(23, 24, 26, 0.12);
+    --glass-border: rgba(77, 77, 74, 0.11);
+    --obj: 0 0 0 1px rgba(77, 77, 74, 0.07), 0 2px 8px rgba(77, 77, 74, 0.06);
+    --shadow-card: 0 0 0 1px rgba(77, 77, 74, 0.07), 0 2px 8px rgba(77, 77, 74, 0.05);
+    --shadow-float: 0 0 0 1px rgba(77, 77, 74, 0.09), 0 12px 32px -10px rgba(77, 77, 74, 0.12);
   }
 
   .dark {
-    --surface-canvas: #151619;
-    --surface-card: #1d1f23;
-    --surface-elevated: #25272c;
-    --surface-subtle: #191b1f;
-    --surface-plate: rgba(255, 255, 255, 0.06);
+    --surface-canvas: #26272a;
+    --surface-card: #303135;
+    --surface-elevated: #393a3f;
+    --surface-subtle: #2b2c30;
+    --surface-plate: rgba(255, 255, 255, 0.065);
     --surface-plate-hover: rgba(255, 255, 255, 0.11);
-    --border-hairline: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text-primary: #f3f2ee;
-    --text-secondary: #a8a7a1;
-    --text-muted: #777670;
-    --text-faint: #5c5b56;
-    --ink-accent: #f3f2ee;
-    --ink-crimson: #f08a8a;
-    --dot-color: rgba(243, 242, 238, 0.11);
-    --dot-color-subtle: rgba(243, 242, 238, 0.07);
-    --spotlight-color: rgba(255, 255, 255, 0.045);
+    --border-hairline: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text-primary: #ecebe7;
+    --text-secondary: #b4b3ad;
+    --text-muted: #8b8a84;
+    --text-faint: #706f6a;
+    --ink-accent: #d9d8d3;
+    --ink-crimson: #e5a0a0;
+    --dot-color: rgba(236, 235, 231, 0.11);
+    --dot-color-subtle: rgba(236, 235, 231, 0.07);
+    --spotlight-color: rgba(255, 255, 255, 0.05);
     --spotlight-border: rgba(255, 255, 255, 0.16);
-    --glass-bg: rgba(29, 31, 35, 0.9);
-    --glass-border: rgba(255, 255, 255, 0.09);
-    --obj: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 16px rgba(10, 11, 13, 0.45);
-    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 8px 24px -14px rgba(10, 11, 13, 0.55);
-    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 20px 44px -14px rgba(10, 11, 13, 0.65);
+    --glass-bg: rgba(48, 49, 53, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --obj: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 16px rgba(24, 25, 28, 0.35);
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px -14px rgba(24, 25, 28, 0.42);
+    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 44px -14px rgba(24, 25, 28, 0.5);
   }
 
   ::selection {
-    background: #17181a;
+    background: #4d4d4a;
     color: #ffffff;
   }
 
   .dark ::selection {
-    background: #f3f2ee;
-    color: #17181a;
+    background: #d9d8d3;
+    color: #2d2d2a;
   }
 
   html {
@@ -90,7 +90,7 @@
   }
 }
 
-/* Effect Atlas Tactile Editorial Plates & Raised Knobs */
+/* Tactile Silver-Mist Editorial Plates & Raised Knobs */
 .ea-plate {
   background: var(--surface-plate);
   border: 1px solid var(--border-hairline);
@@ -102,18 +102,18 @@
 }
 
 .dark .ea-knob {
-  background: #2c2e34;
+  background: #393a3f;
 }
 
 /* Architectural Whiteboard Specimen Dot-Grid */
 .bg-whiteboard-grid {
-  background-color: #f6f6f3;
+  background-color: #f3f3f0;
   background-image: radial-gradient(circle, var(--dot-color) 1.05px, transparent 1.05px);
   background-size: 22px 22px;
 }
 
 .dark .bg-whiteboard-grid {
-  background-color: #17181c;
+  background-color: #28292d;
 }
 
 .bg-whiteboard-grid-subtle {
@@ -136,7 +136,7 @@
   box-shadow: var(--shadow-card);
 }
 
-/* Cursor-tracking Monochrome Spotlight Helper */
+/* Cursor-tracking Silver-Mist Spotlight Helper */
 .spotlight-surface {
   position: relative;
   overflow: hidden;
@@ -302,7 +302,7 @@
   animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-/* Custom Sleek Warm-Stone Scrollbars */
+/* Custom Sleek Silver-Mist Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -313,18 +313,18 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(23, 24, 26, 0.16);
+  background: rgba(77, 77, 74, 0.18);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(23, 24, 26, 0.32);
+  background: rgba(77, 77, 74, 0.34);
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(243, 242, 238, 0.16);
+  background: rgba(236, 235, 231, 0.18);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(243, 242, 238, 0.32);
+  background: rgba(236, 235, 231, 0.34);
 }

@@ -38,10 +38,10 @@ export function CopyButton({ text, label, size = "sm", className = "", toastMess
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center justify-center rounded-lg border border-[#17181A]/[0.1] bg-white text-[#52524E] transition-all duration-150 hover:border-[#17181A]/25 hover:bg-[#17181A]/[0.04] hover:text-[#17181A] active:scale-[0.97] dark:border-white/[0.1] dark:bg-[#25272C] dark:text-[#A8A7A1] dark:hover:border-white/25 dark:hover:bg-white/[0.09] dark:hover:text-[#F3F2EE] ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg border border-[#4D4D4A]/[0.11] bg-white text-[#62625D] transition-all duration-150 hover:border-[#4D4D4A]/25 hover:bg-[#4D4D4A]/[0.065] hover:text-[#333330] active:scale-[0.97] dark:border-white/[0.1] dark:bg-[#393A3F] dark:text-[#B4B3AD] dark:hover:border-white/25 dark:hover:bg-white/[0.1] dark:hover:text-[#ECEBE7] ${sizeClasses} ${className}`}
     >
       {copied ? (
-        <Check className="h-3.5 w-3.5 scale-110 text-[#17181A] transition-transform duration-150 dark:text-[#F3F2EE]" />
+        <Check className="h-3.5 w-3.5 scale-110 text-[#4D4D4A] transition-transform duration-150 dark:text-[#D9D8D3]" />
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}
