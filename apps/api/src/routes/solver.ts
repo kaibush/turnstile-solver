@@ -352,11 +352,13 @@ export function solverRoute(
     endpoint: string,
     ctx: AuthContext | null,
     id: string,
+    rawRequestBody: unknown = body,
   ) => {
     const started = Date.now()
     try {
       const parsed = parseLocalSolverInput(body)
       const taskId = tasks.create(parsed, method, ctx?.user.id)
+      const response = { errorId: 0, taskId }
       if (auth) {
         recordApiUsage({
           store: auth,
@@ -369,32 +371,44 @@ export function solverRoute(
           outcome: "success",
           durationMs: Date.now() - started,
           quotaCost: ctx ? 1 : 0,
+          requestBody: rawRequestBody,
+          responseBody: response,
         })
       }
-      return { errorId: 0, taskId }
+      return response
     } catch (error) {
       if (auth) {
         const fail = failure(error)
+        const errorBody = { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) }
         recordApiUsage({
           store: auth,
           auth: ctx,
           request,
           requestId: id,
           endpoint,
-          targetUrl: targetFrom(body),
+          targetUrl: targetFrom(rawRequestBody) ?? targetFrom(body),
           statusCode: fail.status,
           outcome: "error",
           errorCode: fail.body.errorCode,
           errorMessage: fail.body.errorDescription,
           durationMs: Date.now() - started,
           quotaCost: 0,
+          requestBody: rawRequestBody,
+          responseBody: errorBody,
         })
       }
       throw error
     }
   }
 
-  const clear = async (body: unknown, request: Request, id: string, endpoint: string, ctx: AuthContext | null) => {
+  const clear = async (
+    body: unknown,
+    request: Request,
+    id: string,
+    endpoint: string,
+    ctx: AuthContext | null,
+    rawRequestBody: unknown = body,
+  ) => {
     const started = Date.now()
     try {
       const input = parseLocalSolverInput(body, false)
@@ -406,6 +420,7 @@ export function solverRoute(
         request.method,
         id,
       )
+      const response = { errorId: 0 as const, status: "ready" as const, solution: result }
       if (auth) {
         recordApiUsage({
           store: auth,
@@ -418,25 +433,30 @@ export function solverRoute(
           outcome: "success",
           durationMs: Date.now() - started,
           quotaCost: ctx ? 1 : 0,
+          requestBody: rawRequestBody,
+          responseBody: response,
         })
       }
-      return result
+      return response
     } catch (error) {
       if (auth) {
         const fail = failure(error)
+        const errorBody = { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) }
         recordApiUsage({
           store: auth,
           auth: ctx,
           request,
           requestId: id,
           endpoint,
-          targetUrl: targetFrom(body),
+          targetUrl: targetFrom(rawRequestBody) ?? targetFrom(body),
           statusCode: fail.status,
           outcome: "error",
           errorCode: fail.body.errorCode,
           errorMessage: fail.body.errorDescription,
           durationMs: Date.now() - started,
           quotaCost: 0,
+          requestBody: rawRequestBody,
+          responseBody: errorBody,
         })
       }
       throw error
@@ -483,6 +503,8 @@ export function solverRoute(
             outcome: "success",
             durationMs: Date.now() - started,
             quotaCost: gate.ctx ? 1 : 0,
+            requestBody: body,
+            responseBody: result,
           })
         }
         return result
@@ -502,6 +524,8 @@ export function solverRoute(
             errorMessage: fail.body.errorDescription,
             durationMs: Date.now() - started,
             quotaCost: 0,
+            requestBody: body,
+            responseBody: { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) },
           })
         }
         throw error
@@ -519,6 +543,7 @@ export function solverRoute(
         "GET /turnstile",
         gate.ctx,
         id,
+        query,
       )
     })
     .post("/turnstile", ({ body, request, set }) => {
@@ -526,29 +551,94 @@ export function solverRoute(
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "POST /turnstile", body, undefined, targetFrom(body), id)
       if (gate.denied) return gate.denied
-      return create(body, "POST", request, "POST /turnstile", gate.ctx, id)
+      return create(body, "POST", request, "POST /turnstile", gate.ctx, id, body)
     })
     .get("/result", ({ query, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "GET /result", undefined, query, undefined, id)
       if (gate.denied) return gate.denied
+      const started = Date.now()
       const viewer = gate.ctx ? { userId: gate.ctx.user.id, isAdmin: gate.ctx.user.role === "admin" } : undefined
-      return tasks.result(query.id, viewer)
+      try {
+        const result = tasks.result(query.id, viewer)
+        if (auth) {
+          recordApiUsage({
+            store: auth,
+            auth: gate.ctx,
+            request,
+            requestId: id,
+            endpoint: "GET /result",
+            statusCode: 200,
+            outcome: result.errorId === 0 ? "success" : "error",
+            errorCode: result.errorId === 1 ? result.errorCode : null,
+            errorMessage: result.errorId === 1 ? result.errorDescription : null,
+            durationMs: Date.now() - started,
+            quotaCost: 0,
+            requestBody: query,
+            responseBody: result,
+          })
+        }
+        return result
+      } catch (error) {
+        if (auth) {
+          const fail = failure(error)
+          recordApiUsage({
+            store: auth,
+            auth: gate.ctx,
+            request,
+            requestId: id,
+            endpoint: "GET /result",
+            statusCode: fail.status,
+            outcome: "error",
+            errorCode: fail.body.errorCode,
+            errorMessage: fail.body.errorDescription,
+            durationMs: Date.now() - started,
+            quotaCost: 0,
+            requestBody: query,
+            responseBody: { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) },
+          })
+        }
+        throw error
+      }
     })
     .post("/createTask", ({ body, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "POST /createTask", body, undefined, targetFrom(body), id)
       if (gate.denied) return gate.denied
+      const started = Date.now()
       const task = (body as { task?: Record<string, unknown> } | null)?.task
-      if (!task || !["TurnstileTaskProxyless", "TurnstileTask"].includes(String(task.type)))
-        throw new RequestValidationError("task.type must be TurnstileTaskProxyless or TurnstileTask", 400)
-      if (task.type === "TurnstileTask" && (typeof task.proxy !== "string" || !task.proxy))
-        throw new RequestValidationError(
-          "TurnstileTask requires proxy as a proxy URL; use TurnstileTaskProxyless without a proxy",
-          400,
-        )
+      try {
+        if (!task || !["TurnstileTaskProxyless", "TurnstileTask"].includes(String(task.type)))
+          throw new RequestValidationError("task.type must be TurnstileTaskProxyless or TurnstileTask", 400)
+        if (task.type === "TurnstileTask" && (typeof task.proxy !== "string" || !task.proxy))
+          throw new RequestValidationError(
+            "TurnstileTask requires proxy as a proxy URL; use TurnstileTaskProxyless without a proxy",
+            400,
+          )
+      } catch (error) {
+        if (auth) {
+          const fail = failure(error)
+          recordApiUsage({
+            store: auth,
+            auth: gate.ctx,
+            request,
+            requestId: id,
+            endpoint: "POST /createTask",
+            targetUrl: targetFrom(body),
+            statusCode: fail.status,
+            outcome: "error",
+            errorCode: fail.body.errorCode,
+            errorMessage: fail.body.errorDescription,
+            durationMs: Date.now() - started,
+            quotaCost: 0,
+            requestBody: body,
+            responseBody: { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) },
+          })
+        }
+        throw error
+      }
       return create(
         {
           url: task.websiteURL,
@@ -565,6 +655,7 @@ export function solverRoute(
         "POST /createTask",
         gate.ctx,
         id,
+        body,
       )
     })
     .post("/getTaskResult", ({ body, request, set }) => {
@@ -572,35 +663,69 @@ export function solverRoute(
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "POST /getTaskResult", body, undefined, undefined, id)
       if (gate.denied) return gate.denied
+      const started = Date.now()
       const viewer = gate.ctx ? { userId: gate.ctx.user.id, isAdmin: gate.ctx.user.role === "admin" } : undefined
-      return tasks.result((body as { taskId?: unknown } | null)?.taskId, viewer)
+      try {
+        const result = tasks.result((body as { taskId?: unknown } | null)?.taskId, viewer)
+        if (auth) {
+          recordApiUsage({
+            store: auth,
+            auth: gate.ctx,
+            request,
+            requestId: id,
+            endpoint: "POST /getTaskResult",
+            statusCode: 200,
+            outcome: result.errorId === 0 ? "success" : "error",
+            errorCode: result.errorId === 1 ? result.errorCode : null,
+            errorMessage: result.errorId === 1 ? result.errorDescription : null,
+            durationMs: Date.now() - started,
+            quotaCost: 0,
+            requestBody: body,
+            responseBody: result,
+          })
+        }
+        return result
+      } catch (error) {
+        if (auth) {
+          const fail = failure(error)
+          recordApiUsage({
+            store: auth,
+            auth: gate.ctx,
+            request,
+            requestId: id,
+            endpoint: "POST /getTaskResult",
+            statusCode: fail.status,
+            outcome: "error",
+            errorCode: fail.body.errorCode,
+            errorMessage: fail.body.errorDescription,
+            durationMs: Date.now() - started,
+            quotaCost: 0,
+            requestBody: body,
+            responseBody: { ...fail.body, requestId: id, diagnostics: solverErrorDiagnostics(error) },
+          })
+        }
+        throw error
+      }
     })
     .get("/cf_clearance", async ({ query, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "GET /cf_clearance", undefined, query, targetFrom(query), id)
       if (gate.denied) return gate.denied
-      return {
-        errorId: 0,
-        status: "ready",
-        solution: await clear(
-          { ...query, ...(query.timeout !== undefined ? { timeout: Number(query.timeout) } : {}) },
-          request,
-          id,
-          "GET /cf_clearance",
-          gate.ctx,
-        ),
-      }
+      return clear(
+        { ...query, ...(query.timeout !== undefined ? { timeout: Number(query.timeout) } : {}) },
+        request,
+        id,
+        "GET /cf_clearance",
+        gate.ctx,
+        query,
+      )
     })
     .post("/cf_clearance", async ({ body, request, set }) => {
       const id = requestId()
       set.headers["X-Trawl-Request-ID"] = id
       const gate = checkAuth(request, set, "POST /cf_clearance", body, undefined, targetFrom(body), id)
       if (gate.denied) return gate.denied
-      return {
-        errorId: 0,
-        status: "ready",
-        solution: await clear(body, request, id, "POST /cf_clearance", gate.ctx),
-      }
+      return clear(body, request, id, "POST /cf_clearance", gate.ctx, body)
     })
 }

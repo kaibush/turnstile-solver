@@ -134,6 +134,20 @@ export function enforceApiKey(options: EnforceApiKeyOptions): EnforceApiKeyResul
   const decision = options.store.authorizeKey(rawKey ?? "", options.scope, clientIp)
 
   if (!decision.ok) {
+    const denialBody = {
+      errorId: 1 as const,
+      errorCode: decision.errorCode,
+      errorDescription: decision.message,
+      error: decision.message,
+      requestId: reqId,
+    }
+    const requestPayload =
+      options.body !== undefined
+        ? options.body
+        : options.query && Object.keys(options.query).length > 0
+          ? options.query
+          : null
+
     options.store.consumeQuotaAndLog({
       requestId: reqId,
       userId: decision.user?.id ?? null,
@@ -151,19 +165,15 @@ export function enforceApiKey(options: EnforceApiKeyOptions): EnforceApiKeyResul
       quotaCost: 0,
       clientIp,
       userAgent,
+      requestBody: requestPayload,
+      responseBody: denialBody,
     })
 
     return {
       allowed: false,
       status: decision.status,
       ...(decision.retryAfter !== undefined ? { headers: { "Retry-After": String(decision.retryAfter) } } : {}),
-      body: {
-        errorId: 1,
-        errorCode: decision.errorCode,
-        errorDescription: decision.message,
-        error: decision.message,
-        requestId: reqId,
-      },
+      body: denialBody,
     }
   }
 
@@ -190,6 +200,8 @@ export function recordApiUsage(options: {
   errorMessage?: string | null
   durationMs: number
   quotaCost?: number
+  requestBody?: unknown
+  responseBody?: unknown
 }): void {
   options.store.consumeQuotaAndLog({
     requestId: options.requestId,
@@ -208,5 +220,7 @@ export function recordApiUsage(options: {
     quotaCost: options.quotaCost ?? (options.auth && options.outcome === "success" ? 1 : 0),
     clientIp: getClientIp(options.request),
     userAgent: options.request.headers.get("user-agent"),
+    requestBody: options.requestBody,
+    responseBody: options.responseBody,
   })
 }

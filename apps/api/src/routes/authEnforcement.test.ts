@@ -1,18 +1,24 @@
+import { Database } from "bun:sqlite"
 import { afterEach, describe, expect, test } from "bun:test"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { Elysia } from "elysia"
 import { createApiApp } from "../app"
-import { AuthStore, hashPassword } from "../auth"
+import { AuthStore, hashPassword, serializeLogPayload } from "../auth"
 import { MetricsStore } from "../metrics"
 import { LocalSolverTasks, solverRoute } from "./solver"
 
 const cleanupStores: AuthStore[] = []
 const cleanupMetrics: MetricsStore[] = []
 const cleanupTasks: LocalSolverTasks[] = []
+const cleanupDirs: string[] = []
 
 afterEach(async () => {
   await Promise.all(cleanupTasks.splice(0).map((t) => t.close()))
   for (const s of cleanupStores.splice(0)) s.close()
   for (const m of cleanupMetrics.splice(0)) m.close()
+  for (const d of cleanupDirs.splice(0)) rmSync(d, { recursive: true, force: true })
 })
 
 function newAuthStore() {
@@ -106,10 +112,15 @@ describe("API key enforcement across decoding & scraping routes", () => {
       expect(body.errorCode).toBe("ERROR_KEY_DOES_NOT_EXIST")
     }
 
-    // All rejected attempts are recorded as auth_denied in audit logs
+    // All rejected attempts are recorded as auth_denied in audit logs with request/response payloads
     const logs = store.queryLogs({ isAdmin: true, page: 1, pageSize: 50 })
     expect(logs.total).toBe(checks.length)
     expect(logs.items.every((item) => item.outcome === "auth_denied")).toBe(true)
+    expect(logs.items.every((item) => item.responseBody?.includes("ERROR_KEY_DOES_NOT_EXIST"))).toBe(true)
+    const solveDenied = logs.items.find((item) => item.endpoint === "POST /solve")
+    expect(solveDenied?.requestBody).toContain("https://example.com/")
+    const resultDenied = logs.items.find((item) => item.endpoint === "GET /result")
+    expect(resultDenied?.requestBody).toContain("fake-id")
   })
 
   test("supports Bearer, X-API-Key, JSON body clientKey, and query ?key= and isolates tasks per user", async () => {
@@ -181,6 +192,9 @@ describe("API key enforcement across decoding & scraping routes", () => {
     const { taskId } = (await createRes.json()) as { taskId: string }
     expect(taskId).toBeTruthy()
 
+    // Wait for background task to settle so getTaskResult and /result see "ready" with solved token
+    await new Promise((r) => setTimeout(r, 20))
+
     // Bob CANNOT read Alice's task result
     const bobPeek = await app.handle(
       new Request("http://localhost/getTaskResult", {
@@ -201,15 +215,74 @@ describe("API key enforcement across decoding & scraping routes", () => {
     )
     expect(alicePoll.status).toBe(200)
 
+    // Alice CAN also poll via GET /result
+    const aliceGetResult = await app.handle(
+      new Request(`http://localhost/result?id=${encodeURIComponent(taskId)}&key=${encodeURIComponent(alice.rawKey)}`),
+    )
+    expect(aliceGetResult.status).toBe(200)
+
     // 3) Query ?key= on GET /cf_clearance
     const cfRes = await app.handle(
       new Request(`http://localhost/cf_clearance?url=https://example.com/&key=${encodeURIComponent(alice.rawKey)}`),
     )
     expect(cfRes.status).toBe(200)
 
-    // Quota deducted for the 3 billable calls (/solve, /createTask, /cf_clearance), NOT for polling /getTaskResult
+    // Quota deducted for the 3 billable calls (/solve, /createTask, /cf_clearance), NOT for polling /getTaskResult or /result
     const refreshedAlice = store.getUserById(alice.user.id)
     expect(refreshedAlice?.quotaUsed).toBe(3)
+
+    // Verify all endpoints appear in usage logs with sanitized requestBody and complete responseBody
+    const allLogs = store.queryLogs({ isAdmin: true, page: 1, pageSize: 50 })
+    const endpoints = allLogs.items.map((item) => item.endpoint)
+    expect(endpoints).toContain("POST /solve")
+    expect(endpoints).toContain("POST /createTask")
+    expect(endpoints).toContain("POST /getTaskResult")
+    expect(endpoints).toContain("GET /result")
+    expect(endpoints).toContain("GET /cf_clearance")
+
+    const solveLog = allLogs.items.find((item) => item.endpoint === "POST /solve")
+    expect(solveLog?.quotaCost).toBe(1)
+    expect(solveLog?.requestBody).toContain("1x00000000000000000000AA")
+    expect(solveLog?.responseBody).toContain("tok-verified-123")
+
+    const createLog = allLogs.items.find((item) => item.endpoint === "POST /createTask")
+    expect(createLog?.quotaCost).toBe(1)
+    expect(createLog?.requestBody).toContain("[REDACTED]")
+    expect(createLog?.requestBody).not.toContain(alice.rawKey)
+    expect(createLog?.responseBody).toContain(taskId)
+
+    const alicePollLog = allLogs.items.find(
+      (item) => item.endpoint === "POST /getTaskResult" && item.username === "alice",
+    )
+    expect(alicePollLog?.statusCode).toBe(200)
+    expect(alicePollLog?.outcome).toBe("success")
+    expect(alicePollLog?.quotaCost).toBe(0)
+    expect(alicePollLog?.requestBody).toContain(taskId)
+    expect(alicePollLog?.responseBody).toContain('"status":"ready"')
+    expect(alicePollLog?.responseBody).toContain("tok-verified-123")
+
+    const bobPeekLog = allLogs.items.find((item) => item.endpoint === "POST /getTaskResult" && item.username === "bob")
+    expect(bobPeekLog?.statusCode).toBe(404)
+    expect(bobPeekLog?.outcome).toBe("error")
+    expect(bobPeekLog?.quotaCost).toBe(0)
+    expect(bobPeekLog?.requestBody).toContain("[REDACTED]")
+    expect(bobPeekLog?.requestBody).not.toContain(bob.rawKey)
+    expect(bobPeekLog?.responseBody).toContain("ERROR_WRONG_CAPTCHA_ID")
+
+    const resultLog = allLogs.items.find((item) => item.endpoint === "GET /result")
+    expect(resultLog?.statusCode).toBe(200)
+    expect(resultLog?.quotaCost).toBe(0)
+    expect(resultLog?.requestBody).toContain("[REDACTED]")
+    expect(resultLog?.requestBody).not.toContain(alice.rawKey)
+    expect(resultLog?.responseBody).toContain("tok-verified-123")
+
+    const cfLog = allLogs.items.find((item) => item.endpoint === "GET /cf_clearance")
+    expect(cfLog?.statusCode).toBe(200)
+    expect(cfLog?.quotaCost).toBe(1)
+    expect(cfLog?.requestBody).toContain("[REDACTED]")
+    expect(cfLog?.requestBody).not.toContain(alice.rawKey)
+    expect(cfLog?.responseBody).toContain('"status":"ready"')
+    expect(cfLog?.responseBody).toContain("cf-val")
   })
 
   test("enforces scope restriction, disabled keys, and quota exhaustion", async () => {
@@ -256,5 +329,105 @@ describe("API key enforcement across decoding & scraping routes", () => {
     )
     expect(second.status).toBe(402)
     expect((await second.json()) as { errorCode: string }).toMatchObject({ errorCode: "ERROR_ZERO_BALANCE" })
+  })
+
+  test("migrates legacy usage_logs table without request_body/response_body and supports /sessions endpoint prefix filtering", () => {
+    const dir = mkdtempSync(join(tmpdir(), "trawl-auth-migrate-"))
+    cleanupDirs.push(dir)
+    const dbPath = join(dir, "legacy-auth.sqlite")
+
+    // Seed a legacy SQLite DB whose usage_logs table lacks request_body and response_body
+    const legacyDb = new Database(dbPath, { create: true })
+    legacyDb.run(`CREATE TABLE usage_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      request_id TEXT NOT NULL,
+      user_id TEXT,
+      username TEXT,
+      api_key_id TEXT,
+      api_key_name TEXT,
+      api_key_prefix TEXT,
+      endpoint TEXT NOT NULL,
+      target_domain TEXT,
+      status_code INTEGER NOT NULL,
+      outcome TEXT NOT NULL,
+      error_code TEXT,
+      error_message TEXT,
+      duration_ms INTEGER NOT NULL DEFAULT 0,
+      quota_cost INTEGER NOT NULL DEFAULT 0,
+      client_ip TEXT,
+      user_agent TEXT,
+      created_at INTEGER NOT NULL
+    )`)
+    legacyDb
+      .query(
+        `INSERT INTO usage_logs(
+          request_id, endpoint, status_code, outcome, duration_ms, quota_cost, created_at
+        ) VALUES ('legacy-req-1', 'POST /createTask', 200, 'success', 12, 1, ?)`,
+      )
+      .run(Date.now() - 1000)
+    legacyDb.close()
+
+    // Opening AuthStore should non-destructively add request_body and response_body
+    const migratedStore = new AuthStore(dbPath)
+    cleanupStores.push(migratedStore)
+
+    migratedStore.consumeQuotaAndLog({
+      requestId: "new-req-sessions-1",
+      endpoint: "POST /sessions",
+      statusCode: 201,
+      outcome: "success",
+      durationMs: 45,
+      quotaCost: 0,
+      requestBody: { id: "s1", apiKey: "secret-key" },
+      responseBody: { id: "s1", createdAt: 12345 },
+    })
+    migratedStore.consumeQuotaAndLog({
+      requestId: "new-req-sessions-2",
+      endpoint: "POST /sessions/:id/solveCaptchas",
+      statusCode: 200,
+      outcome: "success",
+      durationMs: 30,
+      quotaCost: 0,
+      requestBody: { awaitTypes: ["turnstile"] },
+      responseBody: { attempted: 1, solved: 1 },
+    })
+    migratedStore.consumeQuotaAndLog({
+      requestId: "new-req-solve-1",
+      endpoint: "POST /solve",
+      statusCode: 200,
+      outcome: "success",
+      durationMs: 20,
+      quotaCost: 1,
+      requestBody: { url: "https://example.com/", clientKey: "sk-trawl-secret" },
+      responseBody: { token: "solved-tok" },
+    })
+
+    const all = migratedStore.queryLogs({ isAdmin: true, page: 1, pageSize: 20 })
+    expect(all.total).toBe(4)
+
+    const legacyItem = all.items.find((item) => item.requestId === "legacy-req-1")
+    expect(legacyItem?.requestBody).toBeNull()
+    expect(legacyItem?.responseBody).toBeNull()
+
+    const sessionLogs = migratedStore.queryLogs({ isAdmin: true, endpoint: "/sessions", page: 1, pageSize: 20 })
+    expect(sessionLogs.total).toBe(2)
+    expect(sessionLogs.items.map((item) => item.endpoint).sort()).toEqual([
+      "POST /sessions",
+      "POST /sessions/:id/solveCaptchas",
+    ])
+    const createdSessionLog = sessionLogs.items.find((item) => item.endpoint === "POST /sessions")
+    expect(createdSessionLog?.requestBody).toContain("[REDACTED]")
+    expect(createdSessionLog?.requestBody).not.toContain("secret-key")
+    expect(createdSessionLog?.responseBody).toContain('"id":"s1"')
+
+    // Filtering by /solve should NOT falsely match POST /sessions/:id/solveCaptchas
+    const solveLogs = migratedStore.queryLogs({ isAdmin: true, endpoint: "/solve", page: 1, pageSize: 20 })
+    expect(solveLogs.total).toBe(1)
+    expect(solveLogs.items[0]?.endpoint).toBe("POST /solve")
+
+    // Large payloads are truncated cleanly
+    const longPayload = serializeLogPayload({ html: "x".repeat(500) }, 100)
+    expect(longPayload).not.toBeNull()
+    expect(longPayload?.endsWith("\n... [truncated]")).toBe(true)
   })
 })

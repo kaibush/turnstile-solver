@@ -61,6 +61,8 @@ export interface UsageLogItem {
   quotaCost: number
   clientIp: string | null
   userAgent: string | null
+  requestBody: string | null
+  responseBody: string | null
   createdAt: number
 }
 
@@ -136,6 +138,8 @@ export interface UsageLogInput {
   quotaCost?: number
   clientIp?: string | null
   userAgent?: string | null
+  requestBody?: unknown
+  responseBody?: unknown
   createdAt?: number
 }
 

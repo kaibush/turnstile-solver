@@ -1,6 +1,8 @@
 import {
   Activity,
   AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -10,15 +12,17 @@ import {
   Filter,
   Globe,
   Key,
+  Layers,
   RefreshCw,
   Search,
+  Shield,
   ShieldAlert,
   User,
   X,
   XCircle,
   Zap,
 } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { CopyButton } from "../components/ui/CopyButton"
 import { Drawer } from "../components/ui/Drawer"
 import { useToast } from "../components/ui/Toast"
@@ -29,7 +33,8 @@ import type { ApiKeyItem, UsageLogItem, UsageOutcome } from "../types/api"
 
 type OutcomeFilter = "all" | UsageOutcome
 type RangeFilter = "1h" | "24h" | "7d" | "30d" | "all"
-type PillTone = "emerald" | "rose" | "amber" | "neutral"
+type PayloadTab = "response" | "request"
+type PillTone = "emerald" | "blue" | "violet" | "rose" | "amber" | "neutral"
 
 const OUTCOME_META: Record<UsageOutcome, { zh: string; en: string; tone: PillTone }> = {
   success: { zh: "成功", en: "Success", tone: "emerald" },
@@ -44,6 +49,15 @@ const PILL_TONE_CLASSES: Record<PillTone, { badge: string; dot: string }> = {
     badge:
       "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-300",
     dot: "bg-emerald-500",
+  },
+  blue: {
+    badge: "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-300",
+    dot: "bg-blue-500",
+  },
+  violet: {
+    badge:
+      "border-violet-200/80 bg-violet-50 text-violet-700 dark:border-violet-500/25 dark:bg-violet-500/12 dark:text-violet-300",
+    dot: "bg-violet-500",
   },
   amber: {
     badge:
@@ -68,6 +82,374 @@ const RANGE_OPTIONS: Array<{ id: RangeFilter; zh: string; en: string }> = [
   { id: "30d", zh: "30 天", en: "30d" },
   { id: "all", zh: "全部", en: "All" },
 ]
+
+const ENDPOINT_OPTIONS: Array<{ value: string; zh: string; en: string }> = [
+  { value: "", zh: "全部接口", en: "All Endpoints" },
+  { value: "POST /solve", zh: "POST /solve", en: "POST /solve" },
+  { value: "POST /createTask", zh: "POST /createTask", en: "POST /createTask" },
+  { value: "POST /getTaskResult", zh: "POST /getTaskResult", en: "POST /getTaskResult" },
+  { value: "GET /turnstile", zh: "GET /turnstile", en: "GET /turnstile" },
+  { value: "POST /turnstile", zh: "POST /turnstile", en: "POST /turnstile" },
+  { value: "GET /result", zh: "GET /result", en: "GET /result" },
+  { value: "POST /cf_clearance", zh: "POST /cf_clearance", en: "POST /cf_clearance" },
+  { value: "GET /cf_clearance", zh: "GET /cf_clearance", en: "GET /cf_clearance" },
+  { value: "POST /scrape", zh: "POST /scrape", en: "POST /scrape" },
+  { value: "POST /read", zh: "POST /read", en: "POST /read" },
+  { value: "POST /extract", zh: "POST /extract", en: "POST /extract" },
+  { value: "POST /v1", zh: "POST /v1", en: "POST /v1" },
+  { value: "/sessions", zh: "浏览器会话 /sessions", en: "Sessions /sessions" },
+]
+
+interface ParsedPayload {
+  hasContent: boolean
+  isJson: boolean
+  parsed: unknown
+  prettyText: string
+  rawText: string
+}
+
+interface ResponsePreview {
+  tone: PillTone
+  zh: string
+  en: string
+  detail?: string
+  title?: string
+}
+
+function parseBodyPayload(raw: string | null | undefined): ParsedPayload {
+  if (!raw?.trim()) {
+    return { hasContent: false, isJson: false, parsed: null, prettyText: "", rawText: "" }
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    return {
+      hasContent: true,
+      isJson: true,
+      parsed,
+      prettyText: JSON.stringify(parsed, null, 2),
+      rawText: raw,
+    }
+  } catch {
+    return {
+      hasContent: true,
+      isJson: false,
+      parsed: null,
+      prettyText: raw,
+      rawText: raw,
+    }
+  }
+}
+
+function extractSolvedArtifacts(parsed: unknown): { token: string | null; cfClearance: string | null } {
+  if (!parsed || typeof parsed !== "object") {
+    return { token: null, cfClearance: null }
+  }
+  const rec = parsed as Record<string, unknown>
+  const solution =
+    rec.solution && typeof rec.solution === "object" ? (rec.solution as Record<string, unknown>) : undefined
+
+  const tokenCandidate =
+    (typeof rec.token === "string" && rec.token.trim()) ||
+    (solution && typeof solution.token === "string" && solution.token.trim()) ||
+    null
+
+  let cfClearance: string | null = null
+  const cfCandidate = solution?.cf_clearance ?? rec.cf_clearance
+  if (typeof cfCandidate === "string" && cfCandidate.trim()) {
+    cfClearance = cfCandidate.trim()
+  } else if (cfCandidate && typeof cfCandidate === "object") {
+    const val = (cfCandidate as Record<string, unknown>).value
+    if (typeof val === "string" && val.trim()) {
+      cfClearance = val.trim()
+    }
+  }
+
+  if (!cfClearance) {
+    const cookies = solution?.cookies ?? rec.cookies
+    if (Array.isArray(cookies)) {
+      const cfCookie = cookies.find(
+        (c): c is Record<string, unknown> =>
+          Boolean(c) && typeof c === "object" && (c as Record<string, unknown>).name === "cf_clearance",
+      )
+      if (cfCookie && typeof cfCookie.value === "string" && cfCookie.value.trim()) {
+        cfClearance = cfCookie.value.trim()
+      }
+    }
+  }
+
+  return { token: tokenCandidate, cfClearance }
+}
+
+function truncateText(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text
+  return `${text.slice(0, maxLen)}…`
+}
+
+function getResponsePreview(log: UsageLogItem): ResponsePreview | null {
+  const payload = parseBodyPayload(log.responseBody)
+
+  if (payload.isJson && payload.parsed && typeof payload.parsed === "object" && !Array.isArray(payload.parsed)) {
+    const rec = payload.parsed as Record<string, unknown>
+    const { token, cfClearance } = extractSolvedArtifacts(rec)
+
+    if (token) {
+      return {
+        tone: "emerald",
+        zh: "已出码 token",
+        en: "Token ready",
+        detail: `${token.length}c`,
+        title: truncateText(token, 72),
+      }
+    }
+
+    if (cfClearance) {
+      return {
+        tone: "emerald",
+        zh: "cf_clearance",
+        en: "cf_clearance",
+        detail: `${cfClearance.length}c`,
+        title: truncateText(cfClearance, 72),
+      }
+    }
+
+    if (rec.status === "processing") {
+      return {
+        tone: "blue",
+        zh: "求解中",
+        en: "Processing",
+        title: typeof rec.taskId === "string" ? `taskId: ${rec.taskId}` : "status: processing",
+      }
+    }
+
+    if (typeof rec.taskId === "string" && rec.taskId.trim()) {
+      const shortId = truncateText(rec.taskId.trim(), 10)
+      return {
+        tone: "violet",
+        zh: `taskId: ${shortId}`,
+        en: `taskId: ${shortId}`,
+        title: rec.taskId.trim(),
+      }
+    }
+
+    const sessionId =
+      (typeof rec.sessionId === "string" && rec.sessionId.trim()) ||
+      (log.endpoint.includes("/sessions") && typeof rec.id === "string" && rec.id.trim()) ||
+      null
+    if (sessionId) {
+      const shortId = truncateText(sessionId, 10)
+      return {
+        tone: "violet",
+        zh: `session: ${shortId}`,
+        en: `session: ${shortId}`,
+        title: sessionId,
+      }
+    }
+
+    if (typeof rec.errorCode === "string" && rec.errorCode.trim()) {
+      const code = rec.errorCode.trim()
+      return {
+        tone: "rose",
+        zh: truncateText(code, 22),
+        en: truncateText(code, 22),
+        title: typeof rec.errorDescription === "string" ? `${code}: ${rec.errorDescription}` : code,
+      }
+    }
+
+    if (typeof rec.error === "string" && rec.error.trim()) {
+      const err = rec.error.trim()
+      return {
+        tone: "rose",
+        zh: truncateText(err, 22),
+        en: truncateText(err, 22),
+        title: err,
+      }
+    }
+
+    if (rec.error && typeof rec.error === "object") {
+      const errObj = rec.error as Record<string, unknown>
+      const errLabel =
+        (typeof errObj.code === "string" && errObj.code.trim()) ||
+        (typeof errObj.message === "string" && errObj.message.trim()) ||
+        "Error"
+      return {
+        tone: "rose",
+        zh: truncateText(errLabel, 22),
+        en: truncateText(errLabel, 22),
+        title: typeof errObj.message === "string" ? errObj.message : errLabel,
+      }
+    }
+
+    const dataObj = rec.data && typeof rec.data === "object" ? (rec.data as Record<string, unknown>) : undefined
+    const solutionObj =
+      rec.solution && typeof rec.solution === "object" ? (rec.solution as Record<string, unknown>) : undefined
+    const textContent =
+      (typeof rec.markdown === "string" && rec.markdown) ||
+      (typeof rec.content === "string" && rec.content) ||
+      (typeof rec.html === "string" && rec.html) ||
+      (dataObj && typeof dataObj.markdown === "string" && dataObj.markdown) ||
+      (dataObj && typeof dataObj.content === "string" && dataObj.content) ||
+      (dataObj && typeof dataObj.html === "string" && dataObj.html) ||
+      (solutionObj && typeof solutionObj.response === "string" && solutionObj.response) ||
+      null
+    if (textContent) {
+      return {
+        tone: "emerald",
+        zh: `内容 ${formatNumber(textContent.length)} 字符`,
+        en: `${formatNumber(textContent.length)} chars`,
+        title: truncateText(textContent.replace(/\s+/g, " ").trim(), 120),
+      }
+    }
+
+    if (rec.status === "ready" || rec.status === "ok" || rec.ok === true) {
+      const label = typeof rec.status === "string" ? rec.status : "ok"
+      return {
+        tone: "emerald",
+        zh: label,
+        en: label,
+        title: truncateText(payload.rawText, 120),
+      }
+    }
+
+    const compact = payload.rawText.replace(/\s+/g, " ").trim()
+    return {
+      tone: "neutral",
+      zh: truncateText(compact, 24),
+      en: truncateText(compact, 24),
+      title: truncateText(compact, 140),
+    }
+  }
+
+  if (log.errorCode) {
+    return {
+      tone: "rose",
+      zh: truncateText(log.errorCode, 22),
+      en: truncateText(log.errorCode, 22),
+      title: log.errorMessage ? `${log.errorCode}: ${log.errorMessage}` : log.errorCode,
+    }
+  }
+
+  if (payload.hasContent) {
+    const compact = payload.rawText.replace(/\s+/g, " ").trim()
+    return {
+      tone: "neutral",
+      zh: truncateText(compact, 24),
+      en: truncateText(compact, 24),
+      title: truncateText(compact, 140),
+    }
+  }
+
+  return null
+}
+
+function JsonPayloadCodeBlock({
+  payload,
+  emptyMessage,
+  copyJsonLabel,
+  copyRawLabel,
+}: {
+  payload: ParsedPayload
+  emptyMessage: string
+  copyJsonLabel: string
+  copyRawLabel: string
+}) {
+  const lines = useMemo(
+    () => (payload.hasContent ? payload.prettyText.split("\n").map((text, n) => ({ id: `ln-${n}`, text })) : []),
+    [payload.hasContent, payload.prettyText],
+  )
+
+  if (!payload.hasContent) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200/90 bg-[#F8F9FB] px-4 py-8 text-center dark:border-white/[0.10] dark:bg-[#14171F]">
+        <FileText className="h-5 w-5 text-[#A1A1AA] dark:text-[#71717A]" />
+        <p className="mt-2 text-xs text-[#71717A] dark:text-[#A1A1AA]">{emptyMessage}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-[#161922] text-slate-100">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 bg-[#1B1F2B] px-3.5 py-2 text-[11px] text-slate-400">
+        <span className="inline-flex items-center gap-1.5 font-mono">
+          <Layers className="h-3.5 w-3.5 text-sky-400" />
+          {payload.isJson ? "application/json" : "text/plain"}
+          <span className="text-slate-500">· {formatNumber(payload.rawText.length)} chars</span>
+        </span>
+        <CopyButton
+          text={payload.prettyText}
+          label={payload.isJson ? copyJsonLabel : copyRawLabel}
+          size="sm"
+          className="!border-slate-700/80 !bg-slate-800/80 !text-slate-200 hover:!border-slate-600 hover:!bg-slate-700 hover:!text-white"
+        />
+      </div>
+      {payload.isJson ? (
+        <pre className="max-h-[380px] overflow-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-slate-100">
+          <code>
+            {lines.map(({ id, text: line }) => {
+              const kvMatch = line.match(/^(\s*)"([^"]+)":\s*(.*)$/)
+              if (kvMatch) {
+                const [, indent, key, rest] = kvMatch
+                const isString = rest.startsWith('"')
+                const isNumber = /^-?\d/.test(rest)
+                const isBoolOrNull = /^(true|false|null)/.test(rest)
+                const isErrorKey = /error/i.test(key) && !/^(0|null|false|"")\s*,?$/.test(rest)
+                const keyClass = isErrorKey ? "font-medium text-rose-300" : "font-medium text-sky-300"
+                const valClass = isErrorKey
+                  ? "text-rose-300"
+                  : isString
+                    ? "text-emerald-300"
+                    : isNumber || isBoolOrNull
+                      ? "text-amber-300"
+                      : "text-slate-400"
+                return (
+                  <div key={id}>
+                    <span>{indent}</span>
+                    <span className={keyClass}>"{key}"</span>
+                    <span className="text-slate-400">: </span>
+                    <span className={valClass}>{rest}</span>
+                  </div>
+                )
+              }
+
+              const strItemMatch = line.match(/^(\s*)(".*")(,?)$/)
+              if (strItemMatch) {
+                const [, indent, strVal, comma] = strItemMatch
+                return (
+                  <div key={id}>
+                    <span>{indent}</span>
+                    <span className="text-emerald-300">{strVal}</span>
+                    {comma && <span className="text-slate-400">{comma}</span>}
+                  </div>
+                )
+              }
+
+              const primItemMatch = line.match(/^(\s*)(-?\d+(?:\.\d+)?|true|false|null)(,?)$/)
+              if (primItemMatch) {
+                const [, indent, primVal, comma] = primItemMatch
+                return (
+                  <div key={id}>
+                    <span>{indent}</span>
+                    <span className="text-amber-300">{primVal}</span>
+                    {comma && <span className="text-slate-400">{comma}</span>}
+                  </div>
+                )
+              }
+
+              return (
+                <div key={id} className="text-slate-400">
+                  {line}
+                </div>
+              )
+            })}
+          </code>
+        </pre>
+      ) : (
+        <pre className="max-h-[380px] overflow-auto whitespace-pre-wrap break-all p-3.5 font-mono text-[11.5px] leading-relaxed text-slate-200">
+          <code>{payload.prettyText}</code>
+        </pre>
+      )}
+    </div>
+  )
+}
 
 function csvEscape(val: unknown): string {
   const s = val === null || val === undefined ? "" : String(val)
@@ -94,12 +476,29 @@ export function LogsPage() {
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [outcome, setOutcome] = useState<OutcomeFilter>("all")
+  const [endpointFilter, setEndpointFilter] = useState<string>("")
   const [range, setRange] = useState<RangeFilter>("24h")
   const [apiKeyId, setApiKeyId] = useState<string>("")
   const [keys, setKeys] = useState<ApiKeyItem[]>([])
 
   // Slide-over Drawer
   const [selectedLog, setSelectedLog] = useState<UsageLogItem | null>(null)
+  const [payloadTab, setPayloadTab] = useState<PayloadTab>("response")
+
+  const selectedResponsePayload = useMemo(
+    () => parseBodyPayload(selectedLog?.responseBody),
+    [selectedLog?.responseBody],
+  )
+  const selectedRequestPayload = useMemo(() => parseBodyPayload(selectedLog?.requestBody), [selectedLog?.requestBody])
+  const selectedArtifacts = useMemo(
+    () => extractSolvedArtifacts(selectedResponsePayload.parsed),
+    [selectedResponsePayload.parsed],
+  )
+
+  const openLogDetail = useCallback((log: UsageLogItem) => {
+    setSelectedLog(log)
+    setPayloadTab("response")
+  }, [])
 
   // Debounce search input
   useEffect(() => {
@@ -135,6 +534,7 @@ export function LogsPage() {
           page,
           pageSize,
           outcome: outcome === "all" ? undefined : outcome,
+          endpoint: endpointFilter || undefined,
           range: range === "all" ? undefined : range,
           apiKeyId: apiKeyId || undefined,
           search: search || undefined,
@@ -151,7 +551,7 @@ export function LogsPage() {
         setRefreshing(false)
       }
     },
-    [page, pageSize, outcome, range, apiKeyId, search, isAdmin, scope, t, toast],
+    [page, pageSize, outcome, endpointFilter, range, apiKeyId, search, isAdmin, scope, t, toast],
   )
 
   useEffect(() => {
@@ -190,9 +590,14 @@ export function LogsPage() {
       "Client IP",
       "Error Code",
       "Error Message",
+      "Response Preview",
+      "Response Body",
     ]
-    const rows = items.map((row) =>
-      [
+    const rows = items.map((row) => {
+      const preview = getResponsePreview(row)
+      const previewText = preview ? (lang === "zh" ? preview.zh : preview.en) : ""
+      const bodySnippet = row.responseBody ? truncateText(row.responseBody, 1000) : ""
+      return [
         row.id,
         row.requestId,
         formatDateTime(row.createdAt, lang),
@@ -208,10 +613,12 @@ export function LogsPage() {
         row.clientIp ?? "",
         row.errorCode ?? "",
         row.errorMessage ?? "",
+        previewText,
+        bodySnippet,
       ]
         .map(csvEscape)
-        .join(","),
-    )
+        .join(",")
+    })
     const csvContent = `\uFEFF${[headers.join(","), ...rows].join("\n")}`
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
     const url = URL.createObjectURL(blob)
@@ -234,7 +641,7 @@ export function LogsPage() {
     { id: "quota_exceeded", zh: "额度不足", en: "Quota Exceeded" },
   ]
 
-  const hasActiveFilters = Boolean(search || outcome !== "all" || apiKeyId || range !== "24h")
+  const hasActiveFilters = Boolean(search || outcome !== "all" || endpointFilter || apiKeyId || range !== "24h")
 
   const statusPillTone = useCallback((code: number): PillTone => {
     if (code >= 200 && code < 300) return "emerald"
@@ -366,14 +773,31 @@ export function LogsPage() {
             )}
           </div>
 
-          {/* API Key Filter */}
+          {/* Endpoint & API Key Filters + Time Range */}
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={endpointFilter}
+              onChange={(e) => {
+                setEndpointFilter(e.target.value)
+                setPage(1)
+              }}
+              aria-label={t("筛选接口", "Filter endpoint")}
+              className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
+            >
+              {ENDPOINT_OPTIONS.map((opt) => (
+                <option key={opt.value || "all"} value={opt.value}>
+                  {t(opt.zh, opt.en)}
+                </option>
+              ))}
+            </select>
+
             <select
               value={apiKeyId}
               onChange={(e) => {
                 setApiKeyId(e.target.value)
                 setPage(1)
               }}
+              aria-label={t("筛选 API 密钥", "Filter API key")}
               className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
             >
               <option value="">{t("全部 API 密钥", "All API Keys")}</option>
@@ -444,6 +868,7 @@ export function LogsPage() {
                 setSearchInput("")
                 setSearch("")
                 setOutcome("all")
+                setEndpointFilter("")
                 setRange("24h")
                 setApiKeyId("")
                 setPage(1)
@@ -494,12 +919,13 @@ export function LogsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-left text-xs">
+            <table className="w-full min-w-[1080px] text-left text-xs">
               <thead className="border-b border-slate-200/80 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:border-white/[0.08] dark:bg-[#14171F]">
                 <tr>
                   <th className="px-4 py-3">{t("时间", "Time")}</th>
                   <th className="px-3 py-3">{t("结果", "Outcome")}</th>
                   <th className="px-3 py-3">{t("接口", "Endpoint")}</th>
+                  <th className="px-3 py-3">{t("响应摘要", "Response")}</th>
                   <th className="px-3 py-3">{t("目标域名", "Target Domain")}</th>
                   <th className="px-3 py-3">{t("API 密钥 / 用户", "API Key / User")}</th>
                   <th className="px-3 py-3">HTTP</th>
@@ -517,10 +943,12 @@ export function LogsPage() {
                   }
                   const toneStyle = PILL_TONE_CLASSES[meta.tone]
                   const statusToneStyle = PILL_TONE_CLASSES[statusPillTone(log.statusCode)]
+                  const responsePreview = getResponsePreview(log)
+                  const previewToneStyle = responsePreview ? PILL_TONE_CLASSES[responsePreview.tone] : null
                   return (
                     <tr
                       key={log.id}
-                      onClick={() => setSelectedLog(log)}
+                      onClick={() => openLogDetail(log)}
                       className="cursor-pointer transition hover:bg-[#F8F9FB] dark:hover:bg-white/[0.025]"
                     >
                       <td className="whitespace-nowrap px-4 py-3">
@@ -542,18 +970,29 @@ export function LogsPage() {
                           {log.endpoint}
                         </code>
                       </td>
-                      <td className="max-w-[200px] px-3 py-3">
+                      <td className="max-w-[210px] px-3 py-3">
+                        {responsePreview && previewToneStyle ? (
+                          <span
+                            title={responsePreview.title}
+                            className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${previewToneStyle.badge}`}
+                          >
+                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${previewToneStyle.dot}`} />
+                            <span className="truncate">{t(responsePreview.zh, responsePreview.en)}</span>
+                            {responsePreview.detail && (
+                              <span className="shrink-0 opacity-70">· {responsePreview.detail}</span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[11px] text-[#A1A1AA] dark:text-[#52525B]">—</span>
+                        )}
+                      </td>
+                      <td className="max-w-[180px] px-3 py-3">
                         <div
                           className="truncate font-mono text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]"
                           title={log.targetDomain ?? "—"}
                         >
                           {log.targetDomain || "—"}
                         </div>
-                        {log.errorCode && (
-                          <div className="truncate font-mono text-[10px] text-rose-600 dark:text-rose-400">
-                            {log.errorCode}
-                          </div>
-                        )}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex flex-col">
@@ -717,6 +1156,54 @@ export function LogsPage() {
               </div>
             </div>
 
+            {/* Highlight Solved Turnstile Token Card */}
+            {selectedArtifacts.token && (
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/12">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    {t("已解出 Turnstile Token", "Solved Turnstile Token")}
+                    <span className="rounded-full border border-emerald-200/80 bg-white/80 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-[#14171F] dark:text-emerald-300">
+                      {formatNumber(selectedArtifacts.token.length)} chars
+                    </span>
+                  </span>
+                  <CopyButton
+                    text={selectedArtifacts.token}
+                    label={t("复制 Token", "Copy Token")}
+                    size="sm"
+                    toastMessage={t("已复制 Turnstile Token", "Turnstile Token copied")}
+                  />
+                </div>
+                <div className="max-h-24 overflow-y-auto break-all rounded-lg border border-emerald-200/80 bg-white px-3 py-2 font-mono text-[11px] leading-relaxed text-[#18181B] dark:border-emerald-500/25 dark:bg-[#14171F] dark:text-emerald-200">
+                  {selectedArtifacts.token}
+                </div>
+              </div>
+            )}
+
+            {/* Highlight cf_clearance Cookie Card */}
+            {selectedArtifacts.cfClearance && (
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/12">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                    <Shield className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    cf_clearance Cookie
+                    <span className="rounded-full border border-emerald-200/80 bg-white/80 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-[#14171F] dark:text-emerald-300">
+                      {formatNumber(selectedArtifacts.cfClearance.length)} chars
+                    </span>
+                  </span>
+                  <CopyButton
+                    text={selectedArtifacts.cfClearance}
+                    label={t("复制 Cookie", "Copy Cookie")}
+                    size="sm"
+                    toastMessage={t("已复制 cf_clearance Cookie", "cf_clearance Cookie copied")}
+                  />
+                </div>
+                <div className="max-h-24 overflow-y-auto break-all rounded-lg border border-emerald-200/80 bg-white px-3 py-2 font-mono text-[11px] leading-relaxed text-[#18181B] dark:border-emerald-500/25 dark:bg-[#14171F] dark:text-emerald-200">
+                  {selectedArtifacts.cfClearance}
+                </div>
+              </div>
+            )}
+
             {/* Error Card if present */}
             {(selectedLog.errorCode || selectedLog.errorMessage) && (
               <div className="rounded-2xl border border-rose-200/80 bg-rose-50/80 p-4 dark:border-rose-500/25 dark:bg-rose-500/12">
@@ -736,6 +1223,56 @@ export function LogsPage() {
                 )}
               </div>
             )}
+
+            {/* Request & Response Payload Inspector */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
+                  <button
+                    type="button"
+                    onClick={() => setPayloadTab("response")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      payloadTab === "response"
+                        ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                        : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                    }`}
+                  >
+                    <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                    {t("响应内容 Response", "Response")}
+                    {selectedResponsePayload.hasContent && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPayloadTab("request")}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      payloadTab === "request"
+                        ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                        : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
+                    }`}
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                    {t("请求参数 Request", "Request")}
+                    {selectedRequestPayload.hasContent && <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />}
+                  </button>
+                </div>
+              </div>
+
+              {payloadTab === "response" ? (
+                <JsonPayloadCodeBlock
+                  payload={selectedResponsePayload}
+                  emptyMessage={t("该历史记录未保存响应正文", "Response body was not saved for this historical log")}
+                  copyJsonLabel={t("复制 JSON", "Copy JSON")}
+                  copyRawLabel={t("复制正文", "Copy Body")}
+                />
+              ) : (
+                <JsonPayloadCodeBlock
+                  payload={selectedRequestPayload}
+                  emptyMessage={t("该历史记录未保存请求参数", "Request payload was not saved for this historical log")}
+                  copyJsonLabel={t("复制 JSON", "Copy JSON")}
+                  copyRawLabel={t("复制参数", "Copy Body")}
+                />
+              )}
+            </div>
 
             {/* Metadata Grid */}
             <div className="space-y-3">

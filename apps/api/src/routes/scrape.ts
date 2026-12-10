@@ -74,6 +74,7 @@ export function scrapeRoute(
       const req: ScrapeRequest = sessionId === undefined ? (page?.request ?? body) : { ...body, sessionId }
       if (!poolReady()) {
         set.status = 503
+        const errorBody = { error: "Browser pool initializing, retry in a few seconds" }
         metricsStore.record({
           requestId: id,
           source: "native",
@@ -95,9 +96,11 @@ export function scrapeRoute(
             errorMessage: "Browser pool initializing, retry in a few seconds",
             durationMs: Date.now() - started,
             quotaCost: 0,
+            requestBody: body,
+            responseBody: errorBody,
           })
         }
-        return { error: "Browser pool initializing, retry in a few seconds" }
+        return errorBody
       }
       const sanitized = { ...req, headers: sanitizeHeaders(req.headers) }
       const orchestratorDeps = deps()
@@ -123,6 +126,7 @@ export function scrapeRoute(
           parameters: sessionId === undefined ? (body as unknown as Record<string, unknown>) : { ...body, sessionId },
         },
       )
+      const responseBody = { ...(output ?? result), requestId: id }
       if (auth) {
         recordApiUsage({
           store: auth,
@@ -135,12 +139,28 @@ export function scrapeRoute(
           outcome: "success",
           durationMs: Date.now() - started,
           quotaCost: authCtx ? 1 : 0,
+          requestBody: body,
+          responseBody,
         })
       }
-      return { ...(output ?? result), requestId: id }
+      return responseBody
     } catch (err) {
       const errorStatus =
         err instanceof RequestValidationError ? err.statusCode : err instanceof PoolExhaustedError ? 429 : 500
+      const errorBody =
+        err instanceof RequestValidationError
+          ? { error: err.message }
+          : err instanceof PoolExhaustedError
+            ? flareSolverrError(requestUrl(body), "Browser pool saturated, retry shortly")
+            : err instanceof ScrapeError
+              ? {
+                  error: err.message,
+                  timings: err.timings,
+                  ...(err.blockedEvidence ? { blockedEvidence: err.blockedEvidence } : {}),
+                  ...(err.waf ? { waf: err.waf } : {}),
+                  ...(err.captchaDiagnostics?.length ? { captchaDiagnostics: err.captchaDiagnostics } : {}),
+                }
+              : { error: err instanceof Error ? err.message : String(err) }
       if (auth) {
         recordApiUsage({
           store: auth,
@@ -155,54 +175,21 @@ export function scrapeRoute(
           errorMessage: err instanceof Error ? err.message : String(err),
           durationMs: Date.now() - started,
           quotaCost: 0,
+          requestBody: body,
+          responseBody: errorBody,
         })
       }
-      if (err instanceof RequestValidationError) {
-        set.status = err.statusCode
-        if (!scraperStarted)
-          metricsStore.record({
-            requestId: id,
-            source: "native",
-            url: requestUrl(body),
-            durationMs: Date.now() - started,
-            statusCode: err.statusCode,
-            error: err,
-          })
-        return { error: err.message }
-      }
-      if (err instanceof PoolExhaustedError) {
-        set.status = 429
-        if (!scraperStarted)
-          metricsStore.record({
-            requestId: id,
-            source: "native",
-            url: requestUrl(body),
-            durationMs: Date.now() - started,
-            statusCode: 429,
-            error: err,
-          })
-        return flareSolverrError(requestUrl(body), "Browser pool saturated, retry shortly")
-      }
-      set.status = 500
+      set.status = errorStatus
       if (!scraperStarted)
         metricsStore.record({
           requestId: id,
           source: "native",
           url: requestUrl(body),
           durationMs: Date.now() - started,
-          statusCode: 500,
+          statusCode: errorStatus,
           error: err,
         })
-      if (err instanceof ScrapeError) {
-        return {
-          error: err.message,
-          timings: err.timings,
-          ...(err.blockedEvidence ? { blockedEvidence: err.blockedEvidence } : {}),
-          ...(err.waf ? { waf: err.waf } : {}),
-          ...(err.captchaDiagnostics?.length ? { captchaDiagnostics: err.captchaDiagnostics } : {}),
-        }
-      }
-      return { error: err instanceof Error ? err.message : String(err) }
+      return errorBody
     }
   }
   return new Elysia()

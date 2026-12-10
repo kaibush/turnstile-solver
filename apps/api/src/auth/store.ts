@@ -112,6 +112,8 @@ interface UsageLogRow {
   quota_cost: number
   client_ip: string | null
   user_agent: string | null
+  request_body: string | null
+  response_body: string | null
   created_at: number
 }
 
@@ -219,8 +221,75 @@ function mapUsageLogRow(row: UsageLogRow): UsageLogItem {
     quotaCost: row.quota_cost,
     clientIp: row.client_ip,
     userAgent: row.user_agent,
+    requestBody: row.request_body ?? null,
+    responseBody: row.response_body ?? null,
     createdAt: row.created_at,
   }
+}
+
+const SENSITIVE_LOG_KEYS = new Set(["clientkey", "apikey", "key", "password", "authorization", "x-api-key"])
+
+function sanitizeLogValue(value: unknown, depth: number, seen: WeakSet<object>): unknown {
+  if (value === null || value === undefined) return value
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return value
+  }
+  if (typeof value === "bigint") {
+    return value.toString()
+  }
+  if (typeof value !== "object") {
+    return String(value)
+  }
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.toISOString()
+  }
+  if (value instanceof Error) {
+    return { name: value.name, message: value.message }
+  }
+  if (depth > 6) {
+    return Array.isArray(value) ? "[Array]" : "[Object]"
+  }
+  if (seen.has(value)) {
+    return "[Circular]"
+  }
+  seen.add(value)
+  try {
+    if (Array.isArray(value)) {
+      return value.map((item) => sanitizeLogValue(item, depth + 1, seen))
+    }
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v === undefined) continue
+      if (SENSITIVE_LOG_KEYS.has(k.toLowerCase())) {
+        out[k] = "[REDACTED]"
+      } else {
+        out[k] = sanitizeLogValue(v, depth + 1, seen)
+      }
+    }
+    return out
+  } finally {
+    seen.delete(value)
+  }
+}
+
+export function serializeLogPayload(value: unknown, maxChars = 16_000): string | null {
+  if (value === undefined || value === null) return null
+  let text: string | undefined
+  if (typeof value === "string") {
+    text = value
+  } else {
+    try {
+      const sanitized = sanitizeLogValue(value, 0, new WeakSet<object>())
+      text = JSON.stringify(sanitized)
+    } catch {
+      text = String(value)
+    }
+  }
+  if (text === undefined) return null
+  if (text.length > maxChars) {
+    return `${text.slice(0, maxChars)}\n... [truncated]`
+  }
+  return text
 }
 
 function extractDomain(url?: string | null): string | null {
@@ -374,8 +443,20 @@ export class AuthStore {
       quota_cost INTEGER NOT NULL DEFAULT 0,
       client_ip TEXT,
       user_agent TEXT,
+      request_body TEXT,
+      response_body TEXT,
       created_at INTEGER NOT NULL
     )`)
+
+    const usageLogColumns = new Set(
+      (db.query("PRAGMA table_info(usage_logs)").all() as { name: string }[]).map((col) => col.name),
+    )
+    if (!usageLogColumns.has("request_body")) {
+      db.run("ALTER TABLE usage_logs ADD COLUMN request_body TEXT")
+    }
+    if (!usageLogColumns.has("response_body")) {
+      db.run("ALTER TABLE usage_logs ADD COLUMN response_body TEXT")
+    }
 
     db.run(`CREATE TABLE IF NOT EXISTS system_settings (
       key TEXT PRIMARY KEY,
@@ -1189,6 +1270,8 @@ export class AuthStore {
     const quotaCost = Math.max(0, Math.floor(entry.quotaCost ?? 0))
     const durationMs = Math.max(0, Math.round(entry.durationMs ?? 0))
     const targetDomain = entry.targetDomain ?? extractDomain(entry.targetUrl)
+    const requestBody = serializeLogPayload(entry.requestBody)
+    const responseBody = serializeLogPayload(entry.responseBody)
 
     db.transaction(() => {
       if (entry.apiKeyId) {
@@ -1219,8 +1302,8 @@ export class AuthStore {
         `INSERT INTO usage_logs(
           request_id, user_id, username, api_key_id, api_key_name, api_key_prefix,
           endpoint, target_domain, status_code, outcome, error_code, error_message,
-          duration_ms, quota_cost, client_ip, user_agent, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          duration_ms, quota_cost, client_ip, user_agent, request_body, response_body, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         requestId,
         entry.userId ?? null,
@@ -1238,6 +1321,8 @@ export class AuthStore {
         quotaCost,
         entry.clientIp ?? null,
         entry.userAgent ? entry.userAgent.slice(0, 256) : null,
+        requestBody,
+        responseBody,
         now,
       )
     })()
@@ -1502,9 +1587,17 @@ export class AuthStore {
       params.push(query.outcome)
     }
     if (query.endpoint?.trim()) {
-      const ep = query.endpoint.trim()
-      predicates.push("instr(lower(endpoint), ?) > 0")
-      params.push(ep.toLowerCase())
+      const ep = query.endpoint.trim().toLowerCase()
+      if (ep.startsWith("/")) {
+        const escaped = ep.replace(/[\\%_]/g, "\\$&")
+        predicates.push(
+          "(lower(endpoint) = ? OR lower(endpoint) LIKE ? ESCAPE '\\' OR lower(endpoint) LIKE ? ESCAPE '\\' OR lower(endpoint) LIKE ? ESCAPE '\\')",
+        )
+        params.push(ep, `${escaped}/%`, `% ${escaped}`, `% ${escaped}/%`)
+      } else {
+        predicates.push("instr(lower(endpoint), ?) > 0")
+        params.push(ep)
+      }
     }
     if (query.apiKeyId) {
       predicates.push("api_key_id = ?")
