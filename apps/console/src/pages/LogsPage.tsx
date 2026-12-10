@@ -29,34 +29,35 @@ import type { ApiKeyItem, UsageLogItem, UsageOutcome } from "../types/api"
 
 type OutcomeFilter = "all" | UsageOutcome
 type RangeFilter = "1h" | "24h" | "7d" | "30d" | "all"
-type PillTone = "ink" | "crimson" | "taupe" | "neutral"
+type PillTone = "emerald" | "rose" | "amber" | "neutral"
 
 const OUTCOME_META: Record<UsageOutcome, { zh: string; en: string; tone: PillTone }> = {
-  success: { zh: "成功", en: "Success", tone: "ink" },
-  error: { zh: "失败", en: "Error", tone: "crimson" },
-  auth_denied: { zh: "鉴权拦截", en: "Auth Denied", tone: "crimson" },
-  rate_limited: { zh: "触发限流", en: "Rate Limited", tone: "taupe" },
-  quota_exceeded: { zh: "额度不足", en: "Quota Exceeded", tone: "taupe" },
+  success: { zh: "成功", en: "Success", tone: "emerald" },
+  error: { zh: "失败", en: "Error", tone: "rose" },
+  auth_denied: { zh: "鉴权拦截", en: "Auth Denied", tone: "rose" },
+  rate_limited: { zh: "触发限流", en: "Rate Limited", tone: "amber" },
+  quota_exceeded: { zh: "额度不足", en: "Quota Exceeded", tone: "amber" },
 }
 
 const PILL_TONE_CLASSES: Record<PillTone, { badge: string; dot: string }> = {
-  ink: {
+  emerald: {
     badge:
-      "border-[#4D4D4A]/[0.14] bg-[#ECECE9] text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]",
-    dot: "bg-[#4D4D4A] dark:bg-[#D9D8D3]",
+      "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-300",
+    dot: "bg-emerald-500",
   },
-  taupe: {
-    badge: "border-[#D8D3C7] bg-[#F4F2EC] text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]",
-    dot: "bg-[#8F877B] dark:bg-[#B2AAA0]",
+  amber: {
+    badge:
+      "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300",
+    dot: "bg-amber-500",
   },
-  crimson: {
-    badge: "border-[#EBD4D4] bg-[#F9EFEF] text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]",
-    dot: "bg-[#A65050] dark:bg-[#E5A0A0]",
+  rose: {
+    badge: "border-rose-200/80 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300",
+    dot: "bg-rose-500",
   },
   neutral: {
     badge:
-      "border-[#4D4D4A]/[0.11] bg-[#F5F5F3] text-[#62625D] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#B4B3AD]",
-    dot: "bg-[#8B8A84] dark:bg-[#8E8D87]",
+      "border-slate-200/80 bg-[#F8F9FB] text-[#52525B] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA]",
+    dot: "bg-slate-400 dark:bg-slate-500",
   },
 }
 
@@ -236,9 +237,9 @@ export function LogsPage() {
   const hasActiveFilters = Boolean(search || outcome !== "all" || apiKeyId || range !== "24h")
 
   const statusPillTone = useCallback((code: number): PillTone => {
-    if (code >= 200 && code < 300) return "ink"
-    if (code === 429 || code === 402) return "taupe"
-    if (code >= 400) return "crimson"
+    if (code >= 200 && code < 300) return "emerald"
+    if (code === 429 || code === 402) return "amber"
+    if (code >= 400) return "rose"
     return "neutral"
   }, [])
 
@@ -248,14 +249,14 @@ export function LogsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-[#333330] dark:text-[#ECEBE7]">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
               {t("调用与审计日志", "Usage & Audit Logs")}
             </h1>
-            <span className="inline-flex items-center rounded-full border border-[#4D4D4A]/[0.12] bg-[#ECECE9] px-2.5 py-0.5 font-mono text-xs font-medium text-[#333330] tabular-nums dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+            <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 font-mono text-xs font-medium text-blue-700 tabular-nums dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-300">
               {formatNumber(total)} {t("条", "rows")}
             </span>
           </div>
-          <p className="mt-1 text-sm text-[#62625D] dark:text-[#B4B3AD]">
+          <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">
             {t(
               "完整记录每一次 API 解码请求、鉴权拦截、限流触发与响应耗时，点击任意行查看完整审计详情。",
               "Inspect every gateway call, auth block, rate-limit hit, and latency trace. Click any row for full audit details.",
@@ -265,7 +266,7 @@ export function LogsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
+            <div className="inline-flex rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
               <button
                 type="button"
                 onClick={() => {
@@ -275,8 +276,8 @@ export function LogsPage() {
                 }}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   scope === "personal"
-                    ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                    : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                    ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 {t("我的日志", "Mine")}
@@ -290,8 +291,8 @@ export function LogsPage() {
                 }}
                 className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   scope === "all"
-                    ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                    : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                    ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 {t("全站日志", "All Users")}
@@ -305,13 +306,13 @@ export function LogsPage() {
             onClick={() => setAutoRefresh((v) => !v)}
             className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
               autoRefresh
-                ? "border-[#4D4D4A] bg-[#4D4D4A] text-white dark:border-[#D9D8D3] dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
-                : "border-[#4D4D4A]/[0.12] bg-white text-[#62625D] hover:bg-[#F5F5F3] hover:text-[#333330] dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F] dark:hover:text-[#ECEBE7]"
+                ? "border-emerald-200/90 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                : "border-slate-200/90 bg-white text-[#52525B] hover:bg-[#F8F9FB] hover:text-[#18181B] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D] dark:hover:text-[#F4F4F5]"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                autoRefresh ? "animate-pulse bg-white dark:bg-[#2D2D2A]" : "bg-[#D4D4CF] dark:bg-[#5B5C63]"
+                autoRefresh ? "animate-pulse bg-emerald-500" : "bg-slate-300 dark:bg-slate-600"
               }`}
             />
             {t("自动刷新 (10s)", "Live (10s)")}
@@ -321,7 +322,7 @@ export function LogsPage() {
             type="button"
             onClick={() => void fetchLogs(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4D4D4A]/[0.12] bg-white px-3 py-2 text-xs font-medium text-[#62625D] transition hover:bg-[#F5F5F3] hover:text-[#333330] disabled:opacity-60 dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F] dark:hover:text-[#ECEBE7]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-[#52525B] transition hover:bg-[#F8F9FB] hover:text-[#18181B] disabled:opacity-60 dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D] dark:hover:text-[#F4F4F5]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             {t("刷新", "Refresh")}
@@ -330,7 +331,7 @@ export function LogsPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-3.5 py-2 text-xs font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
           >
             <Download className="h-3.5 w-3.5" />
             {t("导出 CSV", "Export CSV")}
@@ -339,11 +340,11 @@ export function LogsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="space-y-3 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-4 dark:border-white/[0.10] dark:bg-[#303135]">
+      <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-[#1A1D25]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {/* Search */}
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B8A84] dark:text-[#8E8D87]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
             <input
               type="text"
               value={searchInput}
@@ -352,13 +353,13 @@ export function LogsPage() {
                 "搜索目标域名、Request ID、密钥名称、用户名或错误码...",
                 "Search domain, Request ID, key name, username, or error code...",
               )}
-              className="w-full rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] py-2 pl-9 pr-8 text-xs text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:bg-white focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:placeholder:text-[#8E8D87]/75 dark:focus:border-white/35 dark:focus:ring-white/10"
+              className="w-full rounded-xl border border-slate-200/90 bg-[#F8F9FB] py-2 pl-9 pr-8 text-xs text-[#18181B] outline-none transition placeholder:text-[#71717A]/75 focus:border-blue-500/60 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.09] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:placeholder:text-[#71717A] dark:focus:border-blue-400/60 dark:focus:bg-[#1A1D25] dark:focus:ring-blue-500/20"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#18181B] dark:hover:text-[#F4F4F5]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -373,7 +374,7 @@ export function LogsPage() {
                 setApiKeyId(e.target.value)
                 setPage(1)
               }}
-              className="rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3 py-2 text-xs font-medium text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
+              className="rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
             >
               <option value="">{t("全部 API 密钥", "All API Keys")}</option>
               {keys.map((k) => (
@@ -384,7 +385,7 @@ export function LogsPage() {
             </select>
 
             {/* Time Range Pills */}
-            <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
+            <div className="inline-flex rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
               {RANGE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -395,8 +396,8 @@ export function LogsPage() {
                   }}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                     range === opt.id
-                      ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                      : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                      ? "bg-white text-blue-600 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-blue-400"
+                      : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   {t(opt.zh, opt.en)}
@@ -407,29 +408,33 @@ export function LogsPage() {
         </div>
 
         {/* Outcome Filter Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#4D4D4A]/[0.08] pt-3 dark:border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
+            <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#71717A]">
               <Filter className="h-3 w-3" />
               {t("状态筛选", "Outcome")}:
             </span>
-            {outcomePills.map((pill) => (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => {
-                  setOutcome(pill.id)
-                  setPage(1)
-                }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                  outcome === pill.id
-                    ? "bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
-                    : "bg-[#ECECE9] text-[#62625D] hover:bg-[#E2E2DE] hover:text-[#333330] dark:bg-[#393A3F] dark:text-[#B4B3AD] dark:hover:bg-[#43444A] dark:hover:text-[#ECEBE7]"
-                }`}
-              >
-                {t(pill.zh, pill.en)}
-              </button>
-            ))}
+            {outcomePills.map((pill) => {
+              const dotClass = pill.id === "all" ? null : PILL_TONE_CLASSES[OUTCOME_META[pill.id].tone].dot
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => {
+                    setOutcome(pill.id)
+                    setPage(1)
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                    outcome === pill.id
+                      ? "bg-[#22252D] text-white shadow-xs dark:bg-[#F4F4F5] dark:text-[#18181B]"
+                      : "bg-[#F1F2F6] text-[#52525B] hover:bg-slate-200/80 hover:text-[#18181B] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D] dark:hover:text-[#F4F4F5]"
+                  }`}
+                >
+                  {dotClass && <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />}
+                  {t(pill.zh, pill.en)}
+                </button>
+              )
+            })}
           </div>
 
           {hasActiveFilters && (
@@ -443,7 +448,7 @@ export function LogsPage() {
                 setApiKeyId("")
                 setPage(1)
               }}
-              className="text-xs font-medium text-[#333330] underline underline-offset-4 hover:opacity-70 dark:text-[#ECEBE7]"
+              className="text-xs font-medium text-blue-600 underline underline-offset-4 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
               {t("重置筛选", "Reset filters")}
             </button>
@@ -452,28 +457,28 @@ export function LogsPage() {
       </div>
 
       {/* High-Density Logs Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#4D4D4A]/[0.11] bg-white dark:border-white/[0.10] dark:bg-[#303135]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#1A1D25]">
         {loading ? (
-          <div className="divide-y divide-[#4D4D4A]/[0.08] p-4 dark:divide-white/[0.08]">
+          <div className="divide-y divide-slate-200/75 p-4 dark:divide-white/[0.07]">
             {[0, 1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="flex items-center justify-between gap-4 py-3">
-                <div className="h-4 w-32 animate-pulse rounded bg-[#ECECE9] dark:bg-[#393A3F]" />
-                <div className="h-5 w-16 animate-pulse rounded-full bg-[#F5F5F3] dark:bg-[#2B2C30]" />
-                <div className="h-4 w-24 animate-pulse rounded bg-[#F5F5F3] dark:bg-[#2B2C30]" />
-                <div className="h-4 w-40 animate-pulse rounded bg-[#F5F5F3] dark:bg-[#2B2C30]" />
-                <div className="h-4 w-16 animate-pulse rounded bg-[#F5F5F3] dark:bg-[#2B2C30]" />
+                <div className="h-4 w-32 animate-pulse rounded bg-slate-200/75 dark:bg-[#222631]" />
+                <div className="h-5 w-16 animate-pulse rounded-full bg-[#F1F2F6] dark:bg-[#14171F]" />
+                <div className="h-4 w-24 animate-pulse rounded bg-[#F1F2F6] dark:bg-[#14171F]" />
+                <div className="h-4 w-40 animate-pulse rounded bg-[#F1F2F6] dark:bg-[#14171F]" />
+                <div className="h-4 w-16 animate-pulse rounded bg-[#F1F2F6] dark:bg-[#14171F]" />
               </div>
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#8B8A84] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#8E8D87]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-400">
               <FileText className="h-5 w-5" />
             </div>
-            <h3 className="mt-3.5 text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
+            <h3 className="mt-3.5 text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               {t("暂无调用日志记录", "No usage logs found")}
             </h3>
-            <p className="mt-1 max-w-sm text-xs text-[#62625D] dark:text-[#B4B3AD]">
+            <p className="mt-1 max-w-sm text-xs text-[#52525B] dark:text-[#A1A1AA]">
               {t(
                 "当前时间范围与筛选条件下没有匹配的调用记录。您可以前往「解码实验室」发起一次实时测试。",
                 "No logs matched your current time range and filters. Try running a request in the Solver Playground.",
@@ -481,7 +486,7 @@ export function LogsPage() {
             </p>
             <a
               href="#/playground"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-3.5 py-2 text-xs font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
             >
               <Zap className="h-3.5 w-3.5" />
               {t("前往在线实验室", "Open Playground")}
@@ -490,7 +495,7 @@ export function LogsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-xs">
-              <thead className="border-b border-[#4D4D4A]/[0.09] bg-[#F5F5F3] text-[11px] font-semibold uppercase tracking-wider text-[#8B8A84] dark:border-white/[0.08] dark:bg-[#2B2C30] dark:text-[#8E8D87]">
+              <thead className="border-b border-slate-200/80 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:border-white/[0.08] dark:bg-[#14171F]">
                 <tr>
                   <th className="px-4 py-3">{t("时间", "Time")}</th>
                   <th className="px-3 py-3">{t("结果", "Outcome")}</th>
@@ -503,7 +508,7 @@ export function LogsPage() {
                   <th className="px-4 py-3 text-right">{t("客户端 IP", "Client IP")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#4D4D4A]/[0.08] dark:divide-white/[0.08]">
+              <tbody className="divide-y divide-slate-200/75 dark:divide-white/[0.07]">
                 {items.map((log) => {
                   const meta = OUTCOME_META[log.outcome] ?? {
                     zh: log.outcome,
@@ -516,15 +521,13 @@ export function LogsPage() {
                     <tr
                       key={log.id}
                       onClick={() => setSelectedLog(log)}
-                      className="cursor-pointer transition hover:bg-[#F5F5F3] dark:hover:bg-white/[0.03]"
+                      className="cursor-pointer transition hover:bg-[#F8F9FB] dark:hover:bg-white/[0.025]"
                     >
                       <td className="whitespace-nowrap px-4 py-3">
-                        <div className="font-mono text-[11.5px] text-[#333330] tabular-nums dark:text-[#ECEBE7]">
+                        <div className="font-mono text-[11.5px] text-[#18181B] tabular-nums dark:text-[#F4F4F5]">
                           {formatDateTime(log.createdAt, lang).slice(5)}
                         </div>
-                        <div className="text-[10.5px] text-[#8B8A84] dark:text-[#8E8D87]">
-                          {formatRelativeTime(log.createdAt, lang)}
-                        </div>
+                        <div className="text-[10.5px] text-[#71717A]">{formatRelativeTime(log.createdAt, lang)}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3">
                         <span
@@ -535,31 +538,29 @@ export function LogsPage() {
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3">
-                        <code className="rounded-md border border-[#4D4D4A]/[0.10] bg-[#ECECE9] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+                        <code className="rounded-md border border-blue-200/70 bg-blue-50/70 px-2 py-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
                           {log.endpoint}
                         </code>
                       </td>
                       <td className="max-w-[200px] px-3 py-3">
                         <div
-                          className="truncate font-mono text-[11.5px] text-[#62625D] dark:text-[#B4B3AD]"
+                          className="truncate font-mono text-[11.5px] text-[#52525B] dark:text-[#A1A1AA]"
                           title={log.targetDomain ?? "—"}
                         >
                           {log.targetDomain || "—"}
                         </div>
                         {log.errorCode && (
-                          <div className="truncate font-mono text-[10px] text-[#A65050] dark:text-[#E5A0A0]">
+                          <div className="truncate font-mono text-[10px] text-rose-600 dark:text-rose-400">
                             {log.errorCode}
                           </div>
                         )}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex flex-col">
-                          <span className="font-medium text-[#333330] dark:text-[#ECEBE7]">
-                            {log.apiKeyName || (
-                              <span className="italic text-[#8B8A84] dark:text-[#8E8D87]">{t("无密钥", "No key")}</span>
-                            )}
+                          <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">
+                            {log.apiKeyName || <span className="italic text-[#71717A]">{t("无密钥", "No key")}</span>}
                           </span>
-                          <span className="font-mono text-[10.5px] text-[#8B8A84] dark:text-[#8E8D87]">
+                          <span className="font-mono text-[10.5px] text-[#71717A]">
                             {log.apiKeyPrefix ? `${log.apiKeyPrefix}...` : ""}
                             {isAdmin && log.username ? ` · @${log.username}` : ""}
                           </span>
@@ -572,13 +573,13 @@ export function LogsPage() {
                           {log.statusCode}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono text-[#333330] tabular-nums dark:text-[#ECEBE7]">
+                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono text-[#18181B] tabular-nums dark:text-[#F4F4F5]">
                         {formatDuration(log.durationMs)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono text-[#62625D] tabular-nums dark:text-[#B4B3AD]">
+                      <td className="whitespace-nowrap px-3 py-3 text-right font-mono text-[#52525B] tabular-nums dark:text-[#A1A1AA]">
                         {log.quotaCost > 0 ? `-${log.quotaCost}` : "0"}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-[11px] text-[#71717A]">
                         {log.clientIp || "—"}
                       </td>
                     </tr>
@@ -590,8 +591,8 @@ export function LogsPage() {
         )}
 
         {/* Pagination Footer */}
-        <div className="flex flex-col gap-3 border-t border-[#4D4D4A]/[0.09] bg-[#F5F5F3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08] dark:bg-[#2B2C30]">
-          <div className="flex items-center gap-3 text-xs text-[#62625D] dark:text-[#B4B3AD]">
+        <div className="flex flex-col gap-3 border-t border-slate-200/80 bg-[#F8F9FB] px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08] dark:bg-[#14171F]">
+          <div className="flex items-center gap-3 text-xs text-[#52525B] dark:text-[#A1A1AA]">
             <span>{t(`共 ${formatNumber(total)} 条记录`, `Total ${formatNumber(total)} entries`)}</span>
             <select
               value={pageSize}
@@ -599,7 +600,7 @@ export function LogsPage() {
                 setPageSize(Number(e.target.value))
                 setPage(1)
               }}
-              className="rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2 py-1 text-xs text-[#333330] outline-none focus:border-[#4D4D4A]/45 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7]"
+              className="rounded-lg border border-slate-200/90 bg-white px-2 py-1 text-xs text-[#18181B] outline-none focus:border-blue-500/60 dark:border-white/[0.10] dark:bg-[#1A1D25] dark:text-[#F4F4F5]"
             >
               <option value={20}>20 / {t("页", "page")}</option>
               <option value={50}>50 / {t("页", "page")}</option>
@@ -612,19 +613,19 @@ export function LogsPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 text-xs font-medium text-[#333330] transition hover:bg-[#ECECE9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:hover:bg-[#393A3F]"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] transition hover:bg-[#F1F2F6] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.10] dark:bg-[#222631] dark:text-[#F4F4F5] dark:hover:bg-[#2A2F3D]"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               {t("上一页", "Prev")}
             </button>
-            <span className="px-2 font-mono text-xs text-[#62625D] tabular-nums dark:text-[#B4B3AD]">
+            <span className="px-2 font-mono text-xs text-[#52525B] tabular-nums dark:text-[#A1A1AA]">
               {page} / {totalPages}
             </span>
             <button
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#4D4D4A]/[0.13] bg-white px-2.5 py-1.5 text-xs font-medium text-[#333330] transition hover:bg-[#ECECE9] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.12] dark:bg-[#303135] dark:text-[#ECEBE7] dark:hover:bg-[#393A3F]"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] transition hover:bg-[#F1F2F6] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.10] dark:bg-[#222631] dark:text-[#F4F4F5] dark:hover:bg-[#2A2F3D]"
             >
               {t("下一页", "Next")}
               <ChevronRight className="h-3.5 w-3.5" />
@@ -647,7 +648,7 @@ export function LogsPage() {
             <button
               type="button"
               onClick={() => setSelectedLog(null)}
-              className="rounded-xl bg-[#4D4D4A] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+              className="rounded-xl bg-[#22252D] px-4 py-2 text-xs font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
             >
               {t("关闭", "Close")}
             </button>
@@ -657,19 +658,23 @@ export function LogsPage() {
         {selectedLog && (
           <div className="space-y-5">
             {/* Hero Status Banner */}
-            <div className="flex items-center justify-between rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] p-4 dark:border-white/[0.10] dark:bg-[#2B2C30]">
+            <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-[#F8F9FB] p-4 dark:border-white/[0.08] dark:bg-[#14171F]">
               <div className="flex items-center gap-3">
                 {selectedLog.outcome === "success" ? (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs">
                     <CheckCircle2 className="h-5 w-5" />
                   </div>
-                ) : selectedLog.outcome === "auth_denied" ? (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EBD4D4] bg-[#F9EFEF] text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]">
-                    <ShieldAlert className="h-5 w-5" />
+                ) : selectedLog.outcome === "auth_denied" || selectedLog.outcome === "error" ? (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50 text-rose-600 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-400">
+                    {selectedLog.outcome === "auth_denied" ? (
+                      <ShieldAlert className="h-5 w-5" />
+                    ) : (
+                      <XCircle className="h-5 w-5" />
+                    )}
                   </div>
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8D3C7] bg-[#F4F2EC] text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]">
-                    <XCircle className="h-5 w-5" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-400">
+                    <AlertTriangle className="h-5 w-5" />
                   </div>
                 )}
                 <div>
@@ -699,33 +704,33 @@ export function LogsPage() {
                       )
                     })()}
                   </div>
-                  <div className="mt-1 font-mono text-xs text-[#8B8A84] dark:text-[#8E8D87]">
+                  <div className="mt-1 font-mono text-xs text-[#71717A]">
                     {formatDateTime(selectedLog.createdAt, lang)}
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <div className="font-mono text-lg font-semibold text-[#333330] tabular-nums dark:text-[#ECEBE7]">
+                <div className="font-mono text-lg font-semibold text-[#18181B] tabular-nums dark:text-[#F4F4F5]">
                   {formatDuration(selectedLog.durationMs)}
                 </div>
-                <div className="text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">{t("总耗时", "Latency")}</div>
+                <div className="text-[11px] text-[#71717A]">{t("总耗时", "Latency")}</div>
               </div>
             </div>
 
             {/* Error Card if present */}
             {(selectedLog.errorCode || selectedLog.errorMessage) && (
-              <div className="rounded-2xl border border-[#EBD4D4] bg-[#F9EFEF] p-4 dark:border-[#5D4144] dark:bg-[#3D2E30]">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#A65050] dark:text-[#E5A0A0]">
+              <div className="rounded-2xl border border-rose-200/80 bg-rose-50/80 p-4 dark:border-rose-500/25 dark:bg-rose-500/12">
+                <div className="flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
                   <AlertTriangle className="h-4 w-4" />
                   {t("错误信息", "Error Details")}
                 </div>
                 {selectedLog.errorCode && (
-                  <code className="mt-2 inline-block rounded-md border border-[#EBD4D4] bg-white/85 px-2 py-0.5 font-mono text-xs font-semibold text-[#A65050] dark:border-[#5D4144] dark:bg-[#303135] dark:text-[#E5A0A0]">
+                  <code className="mt-2 inline-block rounded-md border border-rose-200/80 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-[#1A1D25] dark:text-rose-300">
                     {selectedLog.errorCode}
                   </code>
                 )}
                 {selectedLog.errorMessage && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#914343] dark:text-[#E5A0A0]/90">
+                  <p className="mt-1.5 text-xs leading-relaxed text-rose-800/90 dark:text-rose-200/90">
                     {selectedLog.errorMessage}
                   </p>
                 )}
@@ -734,84 +739,82 @@ export function LogsPage() {
 
             {/* Metadata Grid */}
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3.5 dark:border-white/[0.10] dark:bg-[#303135]">
-                <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
+              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#71717A]">
                   <span>Request ID</span>
                   <CopyButton text={selectedLog.requestId} size="sm" />
                 </div>
-                <code className="block break-all font-mono text-xs text-[#333330] dark:text-[#ECEBE7]">
+                <code className="block break-all font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]">
                   {selectedLog.requestId}
                 </code>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <Activity className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <Activity className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                     {t("请求接口", "Endpoint")}
                   </div>
-                  <code className="mt-1 block font-mono text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                  <code className="mt-1 block font-mono text-xs font-semibold text-blue-700 dark:text-blue-300">
                     {selectedLog.endpoint}
                   </code>
                 </div>
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <Zap className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <Zap className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                     {t("额度消耗", "Quota Cost")}
                   </div>
-                  <div className="mt-1 font-mono text-xs font-semibold text-[#333330] tabular-nums dark:text-[#ECEBE7]">
+                  <div className="mt-1 font-mono text-xs font-semibold text-[#18181B] tabular-nums dark:text-[#F4F4F5]">
                     {selectedLog.quotaCost}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <Key className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <Key className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                     {t("API 密钥", "API Key")}
                   </div>
-                  <div className="mt-1 truncate text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                  <div className="mt-1 truncate text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {selectedLog.apiKeyName || "—"}
                   </div>
                   {selectedLog.apiKeyPrefix && (
-                    <div className="font-mono text-[10px] text-[#8B8A84] dark:text-[#8E8D87]">
-                      {selectedLog.apiKeyPrefix}...
-                    </div>
+                    <div className="font-mono text-[10px] text-[#71717A]">{selectedLog.apiKeyPrefix}...</div>
                   )}
                 </div>
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <User className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <User className="h-3 w-3 text-violet-600 dark:text-violet-400" />
                     {t("归属用户", "User")}
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                  <div className="mt-1 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                     {selectedLog.username ? `@${selectedLog.username}` : "—"}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <Globe className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <Globe className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                     {t("目标域名", "Target Domain")}
                   </div>
-                  <div className="mt-1 truncate font-mono text-xs text-[#333330] dark:text-[#ECEBE7]">
+                  <div className="mt-1 truncate font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]">
                     {selectedLog.targetDomain || "—"}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3 dark:border-white/[0.10] dark:bg-[#303135]">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-                    <Clock className="h-3 w-3" />
+                <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#71717A]">
+                    <Clock className="h-3 w-3 text-[#71717A]" />
                     {t("客户端 IP", "Client IP")}
                   </div>
-                  <div className="mt-1 font-mono text-xs text-[#333330] dark:text-[#ECEBE7]">
+                  <div className="mt-1 font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]">
                     {selectedLog.clientIp || "—"}
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-white p-3.5 dark:border-white/[0.10] dark:bg-[#303135]">
-                <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#8B8A84] dark:text-[#8E8D87]">
+              <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#1A1D25]">
+                <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#71717A]">
                   <span>User-Agent</span>
                   {selectedLog.userAgent && <CopyButton text={selectedLog.userAgent} size="sm" />}
                 </div>
-                <code className="block break-all font-mono text-[11px] leading-relaxed text-[#62625D] dark:text-[#B4B3AD]">
+                <code className="block break-all font-mono text-[11px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                   {selectedLog.userAgent || "—"}
                 </code>
               </div>

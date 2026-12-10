@@ -473,10 +473,10 @@ export function ApiKeysPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#333330] dark:text-[#ECEBE7]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
             {t("API 密钥管理", "API Keys")}
           </h1>
-          <p className="mt-1 text-sm text-[#62625D] dark:text-[#B4B3AD]">
+          <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">
             {t(
               "为不同业务创建独立的 API 密钥，精细控制解码权限、额度上限、RPM 速率与 IP 白名单。",
               "Issue isolated API keys with fine-grained scopes, quota ceilings, RPM rate limits, and IP allowlists.",
@@ -486,14 +486,14 @@ export function ApiKeysPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {isAdmin && (
-            <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
+            <div className="inline-flex rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
               <button
                 type="button"
                 onClick={() => setScopeView("personal")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   scopeView === "personal"
-                    ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                    : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                    ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 {t("仅看我的", "My Keys")}
@@ -503,8 +503,8 @@ export function ApiKeysPage() {
                 onClick={() => setScopeView("all")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   scopeView === "all"
-                    ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                    : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                    ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 {t("查看全站", "All Users")}
@@ -515,7 +515,7 @@ export function ApiKeysPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-4 py-2 text-sm font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
           >
             <Plus className="h-4 w-4" />
             {t("创建 API 密钥", "Create API Key")}
@@ -528,24 +528,24 @@ export function ApiKeysPage() {
         <SpotlightCard className="p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#8B8A84] dark:text-[#8E8D87]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                 {t("启用中密钥", "Active API Keys")}
               </p>
               <div className="mt-2.5 flex items-baseline gap-2">
                 <KineticNumber
                   value={stats.activeCount}
-                  className="font-mono text-2xl font-semibold tracking-tight text-[#333330] tabular-nums dark:text-[#ECEBE7]"
+                  className="font-mono text-2xl font-semibold tracking-tight text-[#18181B] tabular-nums dark:text-[#F4F4F5]"
                 />
-                <span className="font-mono text-xs text-[#8B8A84] dark:text-[#8E8D87]">
+                <span className="font-mono text-xs text-[#71717A]">
                   / {stats.totalCount} {t("枚", "total")}
                 </span>
               </div>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-400">
               <Key className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#8B8A84] dark:text-[#8E8D87]">
+          <p className="mt-3 text-xs text-[#71717A]">
             {scopeView === "all" && isAdmin
               ? t("当前正在统计全站所有用户密钥", "Showing aggregated keys across all users")
               : t("支持一键启用/禁用与即时吊销生效", "Instant toggle & real-time revocation")}
@@ -555,22 +555,22 @@ export function ApiKeysPage() {
         <SpotlightCard className="p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#8B8A84] dark:text-[#8E8D87]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                 {t("密钥累计调用次数", "Total Calls Across Keys")}
               </p>
               <div className="mt-2.5 flex items-baseline gap-2">
                 <KineticNumber
                   value={stats.totalCalls}
-                  className="font-mono text-2xl font-semibold tracking-tight text-[#333330] tabular-nums dark:text-[#ECEBE7]"
+                  className="font-mono text-2xl font-semibold tracking-tight text-[#18181B] tabular-nums dark:text-[#F4F4F5]"
                 />
-                <span className="text-xs text-[#8B8A84] dark:text-[#8E8D87]">{t("次请求", "requests")}</span>
+                <span className="text-xs text-[#71717A]">{t("次请求", "requests")}</span>
               </div>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-400">
               <Activity className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#8B8A84] dark:text-[#8E8D87]">
+          <p className="mt-3 text-xs text-[#71717A]">
             {t("包含所有解码、Clearance 与网页抓取调用", "Includes solver, clearance, and scrape calls")}
           </p>
         </SpotlightCard>
@@ -578,55 +578,59 @@ export function ApiKeysPage() {
         <SpotlightCard className="p-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#8B8A84] dark:text-[#8E8D87]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                 {t("账户可用额度", "Account Quota Status")}
               </p>
               <div className="mt-2.5 flex items-baseline gap-2">
                 {user && user.quotaLimit < 0 ? (
-                  <span className="text-2xl font-semibold tracking-tight text-[#333330] dark:text-[#ECEBE7]">
+                  <span className="text-2xl font-semibold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
                     {t("无限制", "Unlimited")}
                   </span>
                 ) : (
                   <>
                     <KineticNumber
                       value={Math.max(0, (user?.quotaLimit ?? 0) - (user?.quotaUsed ?? 0))}
-                      className="font-mono text-2xl font-semibold tracking-tight text-[#333330] tabular-nums dark:text-[#ECEBE7]"
+                      className="font-mono text-2xl font-semibold tracking-tight text-[#18181B] tabular-nums dark:text-[#F4F4F5]"
                     />
-                    <span className="font-mono text-xs text-[#8B8A84] dark:text-[#8E8D87]">
+                    <span className="font-mono text-xs text-[#71717A]">
                       {t("剩余", "left")} · {formatNumber(user?.quotaUsed ?? 0)} / {formatQuota(user?.quotaLimit, lang)}
                     </span>
                   </>
                 )}
               </div>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200/80 bg-violet-50 text-violet-600 dark:border-violet-500/25 dark:bg-violet-500/12 dark:text-violet-400">
               <Zap className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-3">
             {user && user.quotaLimit < 0 ? (
-              <div className="flex items-center justify-between text-xs text-[#62625D] dark:text-[#B4B3AD]">
+              <div className="flex items-center justify-between text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 <span>
                   {t("已累计消耗", "Total used")}:{" "}
-                  <strong className="font-mono text-[#333330] dark:text-[#ECEBE7]">
+                  <strong className="font-mono text-[#18181B] dark:text-[#F4F4F5]">
                     {formatNumber(user.quotaUsed)}
                   </strong>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4D4D4A]/[0.12] bg-[#ECECE9] px-2.5 py-0.5 text-[11px] font-medium text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-300">
                   {t("无限配额", "Unlimited")}
                 </span>
               </div>
             ) : (
               <div className="space-y-1.5">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#4D4D4A]/[0.10] dark:bg-white/[0.10]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      userQuotaPct >= 95 ? "bg-[#A65050] dark:bg-[#E5A0A0]" : "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
+                      userQuotaPct >= 95
+                        ? "bg-rose-500"
+                        : userQuotaPct >= 80
+                          ? "bg-amber-500"
+                          : "bg-gradient-to-r from-blue-500 to-emerald-500"
                     }`}
                     style={{ width: `${userQuotaPct}%` }}
                   />
                 </div>
-                <div className="flex justify-between font-mono text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
+                <div className="flex justify-between font-mono text-[11px] text-[#71717A]">
                   <span>
                     {userQuotaPct}% {t("已用", "used")}
                   </span>
@@ -641,20 +645,20 @@ export function ApiKeysPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#4D4D4A]/[0.11] bg-white p-3.5 md:flex-row md:items-center md:justify-between dark:border-white/[0.10] dark:bg-[#303135]">
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 md:flex-row md:items-center md:justify-between dark:border-white/[0.08] dark:bg-[#1A1D25]">
         <div className="relative flex-1 md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B8A84] dark:text-[#8E8D87]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("搜索密钥名称、前缀或归属用户...", "Search key name, prefix, or owner...")}
-            className="w-full rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] py-2 pl-9 pr-3 text-sm text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:bg-white focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:placeholder:text-[#8E8D87]/75 dark:focus:border-white/35 dark:focus:ring-white/10"
+            className="w-full rounded-xl border border-slate-200/90 bg-[#F8F9FB] py-2 pl-9 pr-3 text-sm text-[#18181B] outline-none transition placeholder:text-[#71717A]/75 focus:border-blue-500/60 focus:bg-white focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.09] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:placeholder:text-[#71717A] dark:focus:border-blue-400/60 dark:focus:bg-[#1A1D25] dark:focus:ring-blue-500/20"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
             {filterPills.map((pill) => (
               <button
                 key={pill.id}
@@ -662,12 +666,18 @@ export function ApiKeysPage() {
                 onClick={() => setStatusFilter(pill.id)}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   statusFilter === pill.id
-                    ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                    : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                    ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                    : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                 }`}
               >
                 <span>{t(pill.labelZh, pill.labelEn)}</span>
-                <span className="rounded-md bg-[#4D4D4A]/[0.07] px-1.5 py-0.5 font-mono text-[10px] text-[#62625D] dark:bg-white/[0.09] dark:text-[#B4B3AD]">
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                    statusFilter === pill.id
+                      ? "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300"
+                      : "bg-slate-200/70 text-[#52525B] dark:bg-white/[0.08] dark:text-[#A1A1AA]"
+                  }`}
+                >
                   {pill.count}
                 </span>
               </button>
@@ -678,7 +688,7 @@ export function ApiKeysPage() {
             type="button"
             onClick={() => void fetchKeys(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4D4D4A]/[0.12] bg-white px-3 py-2 text-xs font-medium text-[#62625D] transition hover:bg-[#F5F5F3] hover:text-[#333330] disabled:opacity-60 dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F] dark:hover:text-[#ECEBE7]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-[#52525B] transition hover:bg-[#F8F9FB] hover:text-[#18181B] disabled:opacity-60 dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D] dark:hover:text-[#F4F4F5]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             {t("刷新", "Refresh")}
@@ -687,32 +697,32 @@ export function ApiKeysPage() {
       </div>
 
       {/* Keys Table Card */}
-      <div className="overflow-hidden rounded-2xl border border-[#4D4D4A]/[0.11] bg-white dark:border-white/[0.10] dark:bg-[#303135]">
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#1A1D25]">
         {loading ? (
-          <div className="divide-y divide-[#4D4D4A]/[0.08] p-4 dark:divide-white/[0.08]">
+          <div className="divide-y divide-slate-200/75 p-4 dark:divide-white/[0.07]">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex items-center justify-between gap-4 py-4">
                 <div className="space-y-2">
-                  <div className="h-4 w-36 animate-pulse rounded bg-[#ECECE9] dark:bg-[#393A3F]" />
-                  <div className="h-3 w-48 animate-pulse rounded bg-[#F5F5F3] dark:bg-[#2B2C30]" />
+                  <div className="h-4 w-36 animate-pulse rounded bg-slate-200/75 dark:bg-[#222631]" />
+                  <div className="h-3 w-48 animate-pulse rounded bg-[#F1F2F6] dark:bg-[#14171F]" />
                 </div>
-                <div className="h-7 w-44 animate-pulse rounded-lg bg-[#F5F5F3] dark:bg-[#2B2C30]" />
-                <div className="h-6 w-20 animate-pulse rounded-full bg-[#F5F5F3] dark:bg-[#2B2C30]" />
-                <div className="h-7 w-24 animate-pulse rounded-lg bg-[#F5F5F3] dark:bg-[#2B2C30]" />
+                <div className="h-7 w-44 animate-pulse rounded-lg bg-[#F1F2F6] dark:bg-[#14171F]" />
+                <div className="h-6 w-20 animate-pulse rounded-full bg-[#F1F2F6] dark:bg-[#14171F]" />
+                <div className="h-7 w-24 animate-pulse rounded-lg bg-[#F1F2F6] dark:bg-[#14171F]" />
               </div>
             ))}
           </div>
         ) : filteredKeys.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#333330] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-400">
               <Key className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-[#333330] dark:text-[#ECEBE7]">
+            <h3 className="mt-4 text-base font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               {keys.length === 0
                 ? t("还没有创建 API 密钥", "No API keys yet")
                 : t("没有符合筛选条件的密钥", "No matching API keys")}
             </h3>
-            <p className="mt-1.5 max-w-sm text-sm text-[#62625D] dark:text-[#B4B3AD]">
+            <p className="mt-1.5 max-w-sm text-sm text-[#52525B] dark:text-[#A1A1AA]">
               {keys.length === 0
                 ? t(
                     "创建您的第一枚 API 密钥即可开始调用 Turnstile 解码、Cloudflare Clearance 与网页抓取网关。",
@@ -727,7 +737,7 @@ export function ApiKeysPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-4 py-2 text-sm font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
               >
                 <Plus className="h-4 w-4" />
                 {t("立即创建第一枚密钥", "Create Your First Key")}
@@ -737,7 +747,7 @@ export function ApiKeysPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-left text-sm">
-              <thead className="border-b border-[#4D4D4A]/[0.09] bg-[#F5F5F3] text-[11px] font-semibold uppercase tracking-wider text-[#8B8A84] dark:border-white/[0.08] dark:bg-[#2B2C30] dark:text-[#8E8D87]">
+              <thead className="border-b border-slate-200/80 bg-[#F8F9FB] text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:border-white/[0.08] dark:bg-[#14171F]">
                 <tr>
                   <th className="px-4 py-3">{t("密钥名称与权限", "Name & Scopes")}</th>
                   <th className="px-4 py-3">API Key</th>
@@ -747,7 +757,7 @@ export function ApiKeysPage() {
                   <th className="px-4 py-3 text-right">{t("操作", "Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#4D4D4A]/[0.08] dark:divide-white/[0.08]">
+              <tbody className="divide-y divide-slate-200/75 dark:divide-white/[0.07]">
                 {filteredKeys.map((key) => {
                   const expired = isExpired(key)
                   const expiring = isExpiringSoon(key)
@@ -760,23 +770,23 @@ export function ApiKeysPage() {
                         : Math.min(100, Math.round((key.quotaUsed / key.quotaLimit) * 100))
 
                   return (
-                    <tr key={key.id} className="group transition hover:bg-[#F5F5F3] dark:hover:bg-white/[0.03]">
+                    <tr key={key.id} className="group transition hover:bg-[#F8F9FB] dark:hover:bg-white/[0.025]">
                       {/* Name + Owner + Scopes */}
                       <td className="px-4 py-3.5 align-middle">
                         <div className="flex flex-col gap-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-[#333330] dark:text-[#ECEBE7]">{key.name}</span>
+                            <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{key.name}</span>
                             {isAdmin && scopeView === "all" && key.username && (
-                              <span className="inline-flex items-center rounded-full border border-[#4D4D4A]/[0.11] bg-[#ECECE9] px-2 py-0.5 font-mono text-[11px] font-medium text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]">
+                              <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-[#F8F9FB] px-2 py-0.5 font-mono text-[11px] font-medium text-[#52525B] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA]">
                                 @{key.username}
                               </span>
                             )}
                             {key.allowedIps.length > 0 && (
                               <span
                                 title={key.allowedIps.join(", ")}
-                                className="inline-flex items-center gap-1 rounded-md border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] px-1.5 py-0.5 text-[10px] font-medium text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]"
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-[#F8F9FB] px-1.5 py-0.5 text-[10px] font-medium text-[#52525B] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA]"
                               >
-                                <Globe className="h-2.5 w-2.5" />
+                                <Globe className="h-2.5 w-2.5 text-blue-600 dark:text-blue-400" />
                                 {key.allowedIps.length} IP
                               </span>
                             )}
@@ -787,10 +797,10 @@ export function ApiKeysPage() {
                                 key={sc}
                                 className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                                   sc === "solver"
-                                    ? "border-[#4D4D4A]/[0.16] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
+                                    ? "border-violet-200/80 bg-violet-50 text-violet-700 dark:border-violet-500/25 dark:bg-violet-500/12 dark:text-violet-300"
                                     : sc === "scrape"
-                                      ? "border-[#4D4D4A]/[0.11] bg-[#ECECE9] text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]"
-                                      : "border-[#D8D3C7] bg-[#F4F2EC] text-[#5B554C] dark:border-[#4A4740] dark:bg-[#32302C] dark:text-[#C7C1B5]"
+                                      ? "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-300"
+                                      : "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300"
                                 }`}
                               >
                                 {sc}
@@ -802,20 +812,20 @@ export function ApiKeysPage() {
 
                       {/* API Key Pill + Eye + Copy + Snippet */}
                       <td className="px-4 py-3.5 align-middle">
-                        <div className="inline-flex max-w-[290px] items-center gap-1 rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] px-2.5 py-1.5 dark:border-white/[0.10] dark:bg-[#2B2C30]">
+                        <div className="inline-flex max-w-[290px] items-center gap-1 rounded-xl border border-slate-200/80 bg-[#F8F9FB] px-2.5 py-1.5 dark:border-white/[0.08] dark:bg-[#14171F]">
                           <code
-                            className="truncate font-mono text-xs text-[#333330] dark:text-[#ECEBE7]"
+                            className="truncate font-mono text-xs text-[#18181B] dark:text-[#F4F4F5]"
                             title={revealed ? revealedKeys[key.id] : key.maskedKey}
                           >
                             {revealed ? revealedKeys[key.id] : key.maskedKey}
                           </code>
-                          <div className="ml-1 flex shrink-0 items-center gap-0.5 border-l border-[#4D4D4A]/[0.11] pl-1.5 dark:border-white/[0.10]">
+                          <div className="ml-1 flex shrink-0 items-center gap-0.5 border-l border-slate-200/80 pl-1.5 dark:border-white/[0.08]">
                             <button
                               type="button"
                               onClick={() => void handleToggleReveal(key)}
                               disabled={revealingId === key.id}
                               title={revealed ? t("隐藏密钥", "Hide key") : t("查看完整密钥", "Reveal key")}
-                              className="rounded-md p-1 text-[#8B8A84] transition hover:bg-[#4D4D4A]/[0.08] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
+                              className="rounded-md p-1 text-[#71717A] transition hover:bg-slate-200/70 hover:text-[#18181B] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5]"
                             >
                               {revealingId === key.id ? (
                                 <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -830,10 +840,10 @@ export function ApiKeysPage() {
                               onClick={() => void handleCopyKey(key)}
                               disabled={copyingId === key.id}
                               title={t("复制完整密钥", "Copy full key")}
-                              className="rounded-md p-1 text-[#8B8A84] transition hover:bg-[#4D4D4A]/[0.08] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
+                              className="rounded-md p-1 text-[#71717A] transition hover:bg-slate-200/70 hover:text-[#18181B] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5]"
                             >
                               {copiedId === key.id ? (
-                                <Check className="h-3.5 w-3.5 text-[#333330] dark:text-[#ECEBE7]" />
+                                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -842,7 +852,7 @@ export function ApiKeysPage() {
                               type="button"
                               onClick={() => void openSnippetModal(key)}
                               title={t("快捷接入代码", "Quick integration code")}
-                              className="rounded-md p-1 text-[#8B8A84] transition hover:bg-[#4D4D4A]/[0.08] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
+                              className="rounded-md p-1 text-[#71717A] transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-500/12 dark:hover:text-blue-400"
                             >
                               <Code2 className="h-3.5 w-3.5" />
                             </button>
@@ -860,33 +870,27 @@ export function ApiKeysPage() {
                               aria-checked={key.status === "active"}
                               disabled={togglingId === key.id}
                               onClick={() => void handleToggleStatus(key)}
-                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#4D4D4A]/20 disabled:opacity-50 dark:focus:ring-white/20 ${
-                                key.status === "active"
-                                  ? "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
-                                  : "bg-[#D4D4CF] dark:bg-[#494A50]"
+                              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/25 disabled:opacity-50 ${
+                                key.status === "active" ? "bg-emerald-500" : "bg-slate-200 dark:bg-slate-700"
                               }`}
                             >
                               <span
-                                className={`inline-block h-3.5 w-3.5 transform rounded-full shadow-xs transition-transform ${
-                                  key.status === "active"
-                                    ? "translate-x-4.5 bg-white dark:bg-[#2D2D2A]"
-                                    : "translate-x-1 bg-white dark:bg-[#ECEBE7]"
+                                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                                  key.status === "active" ? "translate-x-4.5" : "translate-x-1"
                                 }`}
                               />
                             </button>
                             <span
                               className={`text-xs font-medium ${
-                                key.status === "active"
-                                  ? "text-[#333330] dark:text-[#ECEBE7]"
-                                  : "text-[#8B8A84] dark:text-[#8E8D87]"
+                                key.status === "active" ? "text-emerald-700 dark:text-emerald-400" : "text-[#71717A]"
                               }`}
                             >
                               {key.status === "active" ? t("启用中", "Active") : t("已禁用", "Disabled")}
                             </span>
                           </div>
                           {expired && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EBD4D4] bg-[#F9EFEF] px-2 py-0.5 text-[11px] font-medium text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#A65050] dark:bg-[#E5A0A0]" />
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
                               {t("已过期", "Expired")}
                             </span>
                           )}
@@ -895,31 +899,35 @@ export function ApiKeysPage() {
 
                       {/* Quota + RPM */}
                       <td className="px-4 py-3.5 align-middle">
-                        <div className="w-36 space-y-1.5">
-                          <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-                            <span className="text-[#333330] dark:text-[#ECEBE7]">
+                        <div className="w-40 space-y-1.5">
+                          <div className="flex items-center justify-between gap-1.5 font-mono text-[11px] tabular-nums">
+                            <span className="text-[#18181B] dark:text-[#F4F4F5]">
                               {formatNumber(key.quotaUsed)}
-                              <span className="text-[#8B8A84] dark:text-[#8E8D87]">
+                              <span className="text-[#71717A]">
                                 {" / "}
                                 {key.quotaLimit < 0 ? t("无限", "∞") : formatQuota(key.quotaLimit, lang)}
                               </span>
                             </span>
-                            <span className="rounded border border-[#4D4D4A]/[0.10] bg-[#ECECE9] px-1.5 py-0.5 text-[10px] text-[#62625D] dark:border-white/[0.10] dark:bg-[#393A3F] dark:text-[#B4B3AD]">
+                            <span className="rounded-md border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300">
                               {key.rateLimitRpm > 0 ? `${key.rateLimitRpm} RPM` : t("不限速", "No RPM")}
                             </span>
                           </div>
                           {key.quotaLimit >= 0 ? (
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#4D4D4A]/[0.10] dark:bg-white/[0.10]">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
                               <div
                                 className={`h-full rounded-full transition-all ${
-                                  quotaPct >= 95 ? "bg-[#A65050] dark:bg-[#E5A0A0]" : "bg-[#4D4D4A] dark:bg-[#D9D8D3]"
+                                  quotaPct >= 95
+                                    ? "bg-rose-500"
+                                    : quotaPct >= 80
+                                      ? "bg-amber-500"
+                                      : "bg-gradient-to-r from-blue-500 to-emerald-500"
                                 }`}
                                 style={{ width: `${quotaPct}%` }}
                               />
                             </div>
                           ) : (
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#4D4D4A]/[0.10] dark:bg-white/[0.10]">
-                              <div className="h-full w-full rounded-full bg-[#4D4D4A]/25 dark:bg-[#D9D8D3]/25" />
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                              <div className="h-full w-full rounded-full bg-gradient-to-r from-blue-500/30 to-emerald-500/30" />
                             </div>
                           )}
                         </div>
@@ -932,19 +940,19 @@ export function ApiKeysPage() {
                             <Clock
                               className={`h-3.5 w-3.5 ${
                                 expired
-                                  ? "text-[#A65050] dark:text-[#E5A0A0]"
+                                  ? "text-rose-600 dark:text-rose-400"
                                   : expiring
-                                    ? "text-[#5B554C] dark:text-[#C7C1B5]"
-                                    : "text-[#8B8A84] dark:text-[#8E8D87]"
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-[#71717A]"
                               }`}
                             />
                             <span
                               className={
                                 expired
-                                  ? "font-medium text-[#A65050] dark:text-[#E5A0A0]"
+                                  ? "font-medium text-rose-600 dark:text-rose-400"
                                   : expiring
-                                    ? "font-medium text-[#5B554C] dark:text-[#C7C1B5]"
-                                    : "text-[#62625D] dark:text-[#B4B3AD]"
+                                    ? "font-medium text-amber-600 dark:text-amber-400"
+                                    : "text-[#52525B] dark:text-[#A1A1AA]"
                               }
                             >
                               {key.expiresAt
@@ -952,7 +960,7 @@ export function ApiKeysPage() {
                                 : t("永不过期", "Never")}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 font-mono text-[11px] text-[#8B8A84] tabular-nums dark:text-[#8E8D87]">
+                          <div className="flex items-center gap-2 font-mono text-[11px] text-[#71717A] tabular-nums">
                             <span>{formatRelativeTime(key.lastUsedAt, lang)}</span>
                             <span>·</span>
                             <span>
@@ -969,7 +977,7 @@ export function ApiKeysPage() {
                             type="button"
                             onClick={() => openEditModal(key)}
                             title={t("编辑配置", "Edit key")}
-                            className="rounded-lg p-1.5 text-[#8B8A84] transition hover:bg-[#4D4D4A]/[0.07] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
+                            className="rounded-lg p-1.5 text-[#71717A] transition hover:bg-slate-100 hover:text-[#18181B] dark:hover:bg-white/[0.08] dark:hover:text-[#F4F4F5]"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -977,7 +985,7 @@ export function ApiKeysPage() {
                             type="button"
                             onClick={() => void openSnippetModal(key)}
                             title={t("接入示例代码", "Code snippets")}
-                            className="rounded-lg p-1.5 text-[#8B8A84] transition hover:bg-[#4D4D4A]/[0.07] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:bg-white/[0.08] dark:hover:text-[#ECEBE7]"
+                            className="rounded-lg p-1.5 text-[#71717A] transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-500/12 dark:hover:text-blue-400"
                           >
                             <Code2 className="h-4 w-4" />
                           </button>
@@ -985,7 +993,7 @@ export function ApiKeysPage() {
                             type="button"
                             onClick={() => setDeletingKey(key)}
                             title={t("删除密钥", "Delete key")}
-                            className="rounded-lg p-1.5 text-[#8B8A84] transition hover:bg-[#F9EFEF] hover:text-[#A65050] dark:text-[#8E8D87] dark:hover:bg-[#3D2E30] dark:hover:text-[#E5A0A0]"
+                            className="rounded-lg p-1.5 text-[#71717A] transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/12 dark:hover:text-rose-400"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -1022,7 +1030,7 @@ export function ApiKeysPage() {
             <button
               type="button"
               onClick={() => setEditorOpen(false)}
-              className="rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-4 py-2 text-sm font-medium text-[#62625D] transition hover:bg-[#F5F5F3] hover:text-[#333330] dark:border-white/[0.11] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F] dark:hover:text-[#ECEBE7]"
+              className="rounded-xl border border-slate-200/90 bg-white px-4 py-2 text-sm font-medium text-[#52525B] transition hover:bg-[#F8F9FB] hover:text-[#18181B] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D] dark:hover:text-[#F4F4F5]"
             >
               {t("取消", "Cancel")}
             </button>
@@ -1030,7 +1038,7 @@ export function ApiKeysPage() {
               type="submit"
               form="api-key-editor-form"
               disabled={savingForm}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] disabled:opacity-60 dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-4 py-2 text-sm font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] disabled:opacity-60 dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
             >
               {savingForm ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -1049,9 +1057,9 @@ export function ApiKeysPage() {
           <div>
             <label
               htmlFor="key-form-name"
-              className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
+              className="mb-1.5 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]"
             >
-              {t("密钥名称", "Key Name")} <span className="text-[#A65050] dark:text-[#E5A0A0]">*</span>
+              {t("密钥名称", "Key Name")} <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <input
               id="key-form-name"
@@ -1060,18 +1068,24 @@ export function ApiKeysPage() {
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder={t("例如：生产环境解码服务 / 爬虫集群 A", "e.g., Production Solver / Scraper Cluster A")}
-              className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2.5 text-sm text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:placeholder:text-[#8E8D87]/75 dark:focus:border-white/35 dark:focus:ring-white/10"
+              className="w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-sm text-[#18181B] outline-none transition placeholder:text-[#71717A]/75 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:placeholder:text-[#71717A] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
             />
           </div>
 
           {/* Scopes tactile cards */}
           <div>
-            <div className="mb-2 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+            <div className="mb-2 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               {t("接口权限范围 (Scopes)", "Allowed Scopes")}
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {ALL_SCOPES.map((sc) => {
                 const checked = formScopes.includes(sc.id)
+                const scopeChipClass =
+                  sc.id === "solver"
+                    ? "border-violet-200/80 bg-violet-50 text-violet-700 dark:border-violet-500/25 dark:bg-violet-500/12 dark:text-violet-300"
+                    : sc.id === "scrape"
+                      ? "border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-300"
+                      : "border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300"
                 return (
                   <button
                     key={sc.id}
@@ -1079,30 +1093,30 @@ export function ApiKeysPage() {
                     onClick={() => toggleFormScope(sc.id)}
                     className={`flex flex-col items-start rounded-xl border p-3 text-left transition ${
                       checked
-                        ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
-                        : "border-[#4D4D4A]/[0.11] bg-[#F5F5F3] hover:border-[#4D4D4A]/30 dark:border-white/[0.10] dark:bg-[#2B2C30] dark:hover:border-white/25"
+                        ? "border-blue-500/60 bg-blue-50/50 text-[#18181B] dark:border-blue-400/50 dark:bg-blue-500/10 dark:text-[#F4F4F5]"
+                        : "border-slate-200/80 bg-[#F8F9FB] hover:border-slate-300 dark:border-white/[0.08] dark:bg-[#14171F] dark:hover:border-white/20"
                     }`}
                   >
                     <div className="flex w-full items-center justify-between">
-                      <span className="rounded-md border border-[#4D4D4A]/[0.12] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#333330] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7]">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${scopeChipClass}`}
+                      >
                         {sc.id}
                       </span>
                       <span
                         className={`flex h-4 w-4 items-center justify-center rounded-full border ${
                           checked
-                            ? "border-[#4D4D4A] bg-[#4D4D4A] text-white dark:border-[#D9D8D3] dark:bg-[#D9D8D3] dark:text-[#2D2D2A]"
-                            : "border-[#4D4D4A]/25 dark:border-white/25"
+                            ? "border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500"
+                            : "border-slate-300 dark:border-white/25"
                         }`}
                       >
                         {checked && <Check className="h-2.5 w-2.5" />}
                       </span>
                     </div>
-                    <span className="mt-2 text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+                    <span className="mt-2 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                       {t(sc.labelZh, sc.labelEn)}
                     </span>
-                    <span className="mt-0.5 text-[11px] leading-snug text-[#8B8A84] dark:text-[#8E8D87]">
-                      {t(sc.descZh, sc.descEn)}
-                    </span>
+                    <span className="mt-0.5 text-[11px] leading-snug text-[#71717A]">{t(sc.descZh, sc.descEn)}</span>
                   </button>
                 )
               })}
@@ -1114,7 +1128,7 @@ export function ApiKeysPage() {
             <div>
               <label
                 htmlFor="key-form-quota"
-                className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
+                className="mb-1.5 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]"
               >
                 {t("调用额度上限 (-1 为不限制)", "Quota Limit (-1 = Unlimited)")}
               </label>
@@ -1126,8 +1140,8 @@ export function ApiKeysPage() {
                     onClick={() => setFormQuotaLimit(p.value)}
                     className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-medium transition ${
                       formQuotaLimit === p.value
-                        ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
-                        : "border-[#4D4D4A]/[0.11] bg-white text-[#62625D] hover:bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
+                        ? "border-blue-500/60 bg-blue-50 text-blue-700 dark:border-blue-400/50 dark:bg-blue-500/15 dark:text-blue-300"
+                        : "border-slate-200/80 bg-white text-[#52525B] hover:bg-[#F8F9FB] dark:border-white/[0.08] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
                     }`}
                   >
                     {t(p.labelZh, p.labelEn)}
@@ -1140,14 +1154,14 @@ export function ApiKeysPage() {
                 min={-1}
                 value={formQuotaLimit}
                 onChange={(e) => setFormQuotaLimit(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3 py-2 font-mono text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
+                className="w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 font-mono text-sm text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="key-form-rpm"
-                className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
+                className="mb-1.5 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]"
               >
                 {t("速率限制 (每分钟请求 RPM)", "Rate Limit (RPM)")}
               </label>
@@ -1159,8 +1173,8 @@ export function ApiKeysPage() {
                     onClick={() => setFormRpm(p.value)}
                     className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-medium transition ${
                       formRpm === p.value
-                        ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
-                        : "border-[#4D4D4A]/[0.11] bg-white text-[#62625D] hover:bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
+                        ? "border-blue-500/60 bg-blue-50 text-blue-700 dark:border-blue-400/50 dark:bg-blue-500/15 dark:text-blue-300"
+                        : "border-slate-200/80 bg-white text-[#52525B] hover:bg-[#F8F9FB] dark:border-white/[0.08] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
                     }`}
                   >
                     {t(p.labelZh, p.labelEn)}
@@ -1173,14 +1187,14 @@ export function ApiKeysPage() {
                 min={0}
                 value={formRpm}
                 onChange={(e) => setFormRpm(Number(e.target.value))}
-                className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3 py-2 font-mono text-sm text-[#333330] outline-none transition focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:focus:border-white/35 dark:focus:ring-white/10"
+                className="w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 font-mono text-sm text-[#18181B] outline-none transition focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
               />
             </div>
           </div>
 
           {/* Expiration */}
           <div>
-            <div className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]">
+            <div className="mb-1.5 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
               {t("有效期", "Expiration")}
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -1208,8 +1222,8 @@ export function ApiKeysPage() {
                   onClick={() => setFormExpiry(opt.id)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                     formExpiry === opt.id
-                      ? "border-[#4D4D4A] bg-[#4D4D4A]/[0.06] text-[#333330] dark:border-[#D9D8D3] dark:bg-white/[0.08] dark:text-[#ECEBE7]"
-                      : "border-[#4D4D4A]/[0.11] bg-white text-[#62625D] hover:bg-[#F5F5F3] dark:border-white/[0.10] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
+                      ? "border-blue-500/60 bg-blue-50 text-blue-700 dark:border-blue-400/50 dark:bg-blue-500/15 dark:text-blue-300"
+                      : "border-slate-200/80 bg-white text-[#52525B] hover:bg-[#F8F9FB] dark:border-white/[0.08] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
                   }`}
                 >
                   {t(opt.zh, opt.en)}
@@ -1222,7 +1236,7 @@ export function ApiKeysPage() {
           <div>
             <label
               htmlFor="key-form-ips"
-              className="mb-1.5 block text-xs font-semibold text-[#333330] dark:text-[#ECEBE7]"
+              className="mb-1.5 block text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]"
             >
               {t("IP 白名单（可选，留空允许所有来源 IP）", "IP Allowlist (Optional — leave empty to allow any IP)")}
             </label>
@@ -1235,7 +1249,7 @@ export function ApiKeysPage() {
                 "多个 IP 可使用逗号或换行分隔，例如：1.2.3.4, 5.6.7.8",
                 "Separate IPs by comma or newline, e.g. 1.2.3.4, 5.6.7.8",
               )}
-              className="w-full rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-3.5 py-2 font-mono text-xs text-[#333330] outline-none transition placeholder:text-[#8B8A84]/75 focus:border-[#4D4D4A]/45 focus:ring-2 focus:ring-[#4D4D4A]/12 dark:border-white/[0.12] dark:bg-[#2B2C30] dark:text-[#ECEBE7] dark:placeholder:text-[#8E8D87]/75 dark:focus:border-white/35 dark:focus:ring-white/10"
+              className="w-full rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 font-mono text-xs text-[#18181B] outline-none transition placeholder:text-[#71717A]/75 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500/15 dark:border-white/[0.10] dark:bg-[#14171F] dark:text-[#F4F4F5] dark:placeholder:text-[#71717A] dark:focus:border-blue-400/60 dark:focus:ring-blue-500/20"
             />
           </div>
         </form>
@@ -1263,7 +1277,7 @@ export function ApiKeysPage() {
                   jumpToPlayground(id, raw)
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4D4D4A] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#3F3F3C] active:scale-[0.98] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#22252D] px-4 py-2 text-sm font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
             >
               <Play className="h-4 w-4" />
               {t("前往解码实验室测试", "Test in Playground")}
@@ -1271,7 +1285,7 @@ export function ApiKeysPage() {
             <button
               type="button"
               onClick={() => setCreatedResult(null)}
-              className="rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-4 py-2 text-sm font-medium text-[#62625D] transition hover:bg-[#F5F5F3] dark:border-white/[0.11] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
+              className="rounded-xl border border-slate-200/90 bg-white px-4 py-2 text-sm font-medium text-[#52525B] transition hover:bg-[#F8F9FB] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
             >
               {t("完成", "Done")}
             </button>
@@ -1280,13 +1294,15 @@ export function ApiKeysPage() {
       >
         {createdResult && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 rounded-2xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] p-3.5 dark:border-white/[0.10] dark:bg-[#393A3F]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4D4D4A] text-white dark:bg-[#D9D8D3] dark:text-[#2D2D2A]">
+            <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-3.5 dark:border-emerald-500/25 dark:bg-emerald-500/12">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">{createdResult.key.name}</div>
-                <div className="text-xs text-[#62625D] dark:text-[#B4B3AD]">
+                <div className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
+                  {createdResult.key.name}
+                </div>
+                <div className="text-xs text-emerald-800/80 dark:text-emerald-200/80">
                   {t("权限：", "Scopes: ")}
                   {createdResult.key.scopes.join(", ")} ·{" "}
                   {createdResult.key.rateLimitRpm > 0 ? `${createdResult.key.rateLimitRpm} RPM` : t("不限速", "No RPM")}
@@ -1294,19 +1310,24 @@ export function ApiKeysPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#4D4D4A]/[0.12] bg-[#EDEDEA] p-4 text-[#333330] dark:border-white/[0.10] dark:bg-[#27282C] dark:text-[#ECEBE7]">
-              <div className="mb-2 flex items-center justify-between text-[11px] text-[#62625D] dark:text-[#B4B3AD]">
+            <div className="rounded-2xl border border-slate-800/80 bg-[#161922] p-4 text-slate-100">
+              <div className="mb-2 flex items-center justify-between text-[11px] text-slate-400">
                 <span className="font-mono uppercase tracking-wider">Secret API Key</span>
-                <CopyButton text={createdResult.rawKey} label={t("复制密钥", "Copy Key")} size="sm" />
+                <CopyButton
+                  text={createdResult.rawKey}
+                  label={t("复制密钥", "Copy Key")}
+                  size="sm"
+                  className="!border-slate-700/80 !bg-slate-800/80 !text-slate-200 hover:!border-slate-600 hover:!bg-slate-700 hover:!text-white"
+                />
               </div>
-              <code className="block break-all font-mono text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">
+              <code className="block break-all font-mono text-sm font-semibold text-emerald-300">
                 {createdResult.rawKey}
               </code>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] px-3.5 py-2.5 text-xs text-[#62625D] dark:border-white/[0.10] dark:bg-[#2B2C30] dark:text-[#B4B3AD]">
+            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-[#F8F9FB] px-3.5 py-2.5 text-xs text-[#52525B] dark:border-white/[0.08] dark:bg-[#14171F] dark:text-[#A1A1AA]">
               <span className="inline-flex items-center gap-1.5">
-                <Cpu className="h-3.5 w-3.5 text-[#333330] dark:text-[#ECEBE7]" />
+                <Cpu className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
                 {t("快速验证：复制一键 cURL 解码命令", "Quick verify: copy ready-to-run cURL")}
               </span>
               <CopyButton
@@ -1344,7 +1365,7 @@ export function ApiKeysPage() {
                   setSnippetKey(null)
                   jumpToPlayground(id, raw)
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#4D4D4A]/[0.14] bg-[#ECECE9] px-3.5 py-2 text-xs font-medium text-[#333330] transition hover:bg-[#E2E2DE] dark:border-white/[0.12] dark:bg-[#393A3F] dark:text-[#ECEBE7] dark:hover:bg-[#43444A]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200/80 bg-violet-50 px-3.5 py-2 text-xs font-medium text-violet-700 transition hover:bg-violet-100/80 dark:border-violet-500/25 dark:bg-violet-500/12 dark:text-violet-300 dark:hover:bg-violet-500/20"
               >
                 <Play className="h-3.5 w-3.5" />
                 {t("在实验室测试此密钥", "Open in Playground")}
@@ -1353,7 +1374,7 @@ export function ApiKeysPage() {
             <button
               type="button"
               onClick={() => setSnippetKey(null)}
-              className="rounded-xl bg-[#4D4D4A] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#3F3F3C] dark:bg-[#D9D8D3] dark:text-[#2D2D2A] dark:hover:bg-[#E7E6E2]"
+              className="rounded-xl bg-[#22252D] px-4 py-2 text-xs font-medium text-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.20)] transition hover:bg-[#161920] active:scale-[0.98] dark:bg-[#F4F4F5] dark:text-[#18181B] dark:hover:bg-white"
             >
               {t("关闭", "Close")}
             </button>
@@ -1362,7 +1383,7 @@ export function ApiKeysPage() {
       >
         <div className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-xl bg-[#4D4D4A]/[0.065] p-1 dark:bg-white/[0.07]">
+            <div className="inline-flex rounded-xl bg-[#F1F2F6] p-1 dark:bg-[#14171F]">
               {(
                 [
                   { id: "curl", label: "cURL /solve" },
@@ -1377,8 +1398,8 @@ export function ApiKeysPage() {
                   onClick={() => setSnippetTab(tab.id)}
                   className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
                     snippetTab === tab.id
-                      ? "bg-white text-[#333330] shadow-[0_0_0_1px_rgba(77,77,74,0.08),0_1px_4px_rgba(77,77,74,0.08)] dark:bg-[#3F4046] dark:text-[#ECEBE7]"
-                      : "text-[#8B8A84] hover:text-[#333330] dark:text-[#8E8D87] dark:hover:text-[#ECEBE7]"
+                      ? "bg-white text-[#18181B] shadow-[0_1px_3px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.04)] dark:bg-[#222631] dark:text-[#F4F4F5]"
+                      : "text-[#71717A] hover:text-[#18181B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                   }`}
                 >
                   {tab.label}
@@ -1394,21 +1415,21 @@ export function ApiKeysPage() {
             )}
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#4D4D4A]/[0.12] bg-[#EDEDEA] text-[#333330] dark:border-white/[0.10] dark:bg-[#27282C] dark:text-[#ECEBE7]">
+          <div className="overflow-hidden rounded-xl border border-slate-800/80 bg-[#161922] text-slate-100">
             {snippetLoading ? (
-              <div className="flex items-center justify-center gap-2 py-12 text-xs text-[#62625D] dark:text-[#B4B3AD]">
-                <RefreshCw className="h-4 w-4 animate-spin" />
+              <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-400">
+                <RefreshCw className="h-4 w-4 animate-spin text-blue-400" />
                 {t("正在安全读取密钥...", "Loading key secret...")}
               </div>
             ) : (
-              <pre className="max-h-[360px] overflow-auto p-4 font-mono text-xs leading-relaxed text-[#333330] dark:text-[#ECEBE7]">
+              <pre className="max-h-[360px] overflow-auto p-4 font-mono text-xs leading-relaxed text-slate-100">
                 <code>{buildQuickSnippet(snippetTab, baseUrl, snippetRaw)}</code>
               </pre>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-[#8B8A84] dark:text-[#8E8D87]">
-            <Shield className="h-3.5 w-3.5 text-[#333330] dark:text-[#ECEBE7]" />
+          <div className="flex items-center gap-2 text-[11px] text-[#71717A]">
+            <Shield className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
             {t(
               "提示：也支持通过 X-API-Key 请求头或 JSON Body 中的 clientKey 字段传递密钥。",
               "Tip: You can also authenticate using the X-API-Key header or body.clientKey.",
@@ -1428,7 +1449,7 @@ export function ApiKeysPage() {
             <button
               type="button"
               onClick={() => setDeletingKey(null)}
-              className="rounded-xl border border-[#4D4D4A]/[0.13] bg-white px-4 py-2 text-sm font-medium text-[#62625D] transition hover:bg-[#F5F5F3] dark:border-white/[0.11] dark:bg-[#303135] dark:text-[#B4B3AD] dark:hover:bg-[#393A3F]"
+              className="rounded-xl border border-slate-200/90 bg-white px-4 py-2 text-sm font-medium text-[#52525B] transition hover:bg-[#F8F9FB] dark:border-white/[0.09] dark:bg-[#222631] dark:text-[#A1A1AA] dark:hover:bg-[#2A2F3D]"
             >
               {t("取消", "Cancel")}
             </button>
@@ -1436,7 +1457,7 @@ export function ApiKeysPage() {
               type="button"
               disabled={deletingBusy}
               onClick={() => void handleDeleteConfirm()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A65050] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#914343] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700 active:scale-[0.98] disabled:opacity-60"
             >
               {deletingBusy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               {t("确认删除", "Delete")}
@@ -1446,7 +1467,7 @@ export function ApiKeysPage() {
       >
         {deletingKey && (
           <div className="space-y-3">
-            <div className="flex items-start gap-3 rounded-xl border border-[#EBD4D4] bg-[#F9EFEF] p-3 text-xs text-[#A65050] dark:border-[#5D4144] dark:bg-[#3D2E30] dark:text-[#E5A0A0]">
+            <div className="flex items-start gap-3 rounded-xl border border-rose-200/80 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 {t(
@@ -1455,11 +1476,9 @@ export function ApiKeysPage() {
                 )}
               </div>
             </div>
-            <div className="rounded-xl border border-[#4D4D4A]/[0.11] bg-[#F5F5F3] px-3.5 py-2.5 dark:border-white/[0.10] dark:bg-[#2B2C30]">
-              <div className="text-sm font-semibold text-[#333330] dark:text-[#ECEBE7]">{deletingKey.name}</div>
-              <code className="mt-0.5 block font-mono text-xs text-[#8B8A84] dark:text-[#8E8D87]">
-                {deletingKey.maskedKey}
-              </code>
+            <div className="rounded-xl border border-slate-200/80 bg-[#F8F9FB] px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-[#14171F]">
+              <div className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">{deletingKey.name}</div>
+              <code className="mt-0.5 block font-mono text-xs text-[#71717A]">{deletingKey.maskedKey}</code>
             </div>
           </div>
         )}

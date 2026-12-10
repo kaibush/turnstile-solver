@@ -43,7 +43,7 @@ export function SpotlightCard({ children, className = "", onClick }: SpotlightCa
       }
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className={`spotlight-surface studio-card rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(77,77,74,0.14),0_10px_28px_-10px_rgba(77,77,74,0.11)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.15),0_12px_32px_-12px_rgba(24,25,28,0.48)] ${onClick ? "cursor-pointer" : ""} ${className}`}
+      className={`spotlight-surface studio-card rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_1px_3px_rgba(15,23,42,0.04),0_14px_30px_-14px_rgba(15,23,42,0.13)] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_16px_36px_-12px_rgba(0,0,0,0.55)] ${onClick ? "cursor-pointer" : ""} ${className}`}
     >
       <div className="relative z-[1] h-full">{children}</div>
     </div>

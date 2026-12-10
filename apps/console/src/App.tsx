@@ -87,15 +87,15 @@ function ConsoleRouter() {
 
   if (loading) {
     return (
-      <div className="bg-whiteboard-grid flex min-h-screen flex-col items-center justify-center px-4">
+      <div className="bg-studio-ambient flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] px-4 dark:bg-[#111318]">
         <div className="relative flex items-center justify-center">
-          <span className="animate-pulse-ring absolute h-16 w-16 rounded-2xl bg-[#4D4D4A]/18 dark:bg-white/15" />
-          <BrandMark className="relative h-12 w-12 shadow-[0_6px_20px_rgba(77,77,74,0.16)]" />
+          <span className="animate-pulse-ring absolute h-16 w-16 rounded-2xl bg-blue-500/20 dark:bg-blue-400/20" />
+          <BrandMark className="relative h-12 w-12" />
         </div>
-        <div className="mt-5 text-sm font-semibold tracking-[-0.015em] text-[#333330] dark:text-[#ECEBE7]">
+        <div className="mt-5 text-sm font-semibold tracking-[-0.015em] text-[#18181B] dark:text-[#F4F4F5]">
           {bootstrap?.siteName || "Trawl Gateway"}
         </div>
-        <p className="mt-1 text-xs text-[#62625D] dark:text-[#B4B3AD]">
+        <p className="mt-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
           {t("正在加载控制台环境...", "Initializing console workspace...")}
         </p>
       </div>
